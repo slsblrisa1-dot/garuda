@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Garu Belajar – Game Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --brown-deep:  #3E1F00;
+  --brown-mid:   #6B3A1F;
+  --brown-warm:  #8B5530;
+  --brown-light: #C48B5A;
+  --cream:       #FDF6EC;
+  --gold:        #D4A017;
+  --gold-bright: #F5C842;
+  --gold-pale:   #FFF0B3;
+  --white:       #FFFFFF;
+  --green:       #4CAF50;
+  --green-dark:  #2E7D32;
+  --red:         #F44336;
+  --red-dark:    #C62828;
+  --blue:        #1565C0;
+  --shadow:      rgba(62,31,0,0.25);
+}
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--brown-deep);
+  font-family: 'Nunito', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN SYSTEM
+═══════════════════════════════════════════ */
+.screen {
+  position: fixed; inset: 0;
+  display: none;
+  flex-direction: column;
+  background: var(--cream);
+  overflow: hidden;
+}
+.screen.active { display: flex; }
+
+/* ═══════════════════════════════════════════
+   SHARED TOP BAR
+═══════════════════════════════════════════ */
+.top-bar {
+  flex-shrink: 0;
+  background: var(--brown-deep);
+  padding: 11px 14px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 3px solid var(--gold);
+}
+.tb-back {
+  width: 38px; height: 38px;
+  background: rgba(212,160,23,.15);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  color: var(--gold-bright);
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0;
+}
+.tb-title {
+  font-family: 'Fredoka One', sans-serif;
+  font-size: 17px; color: var(--gold-bright);
+  flex: 1; line-height: 1;
+}
+.tb-title small { font-family:'Nunito',sans-serif; font-size:11px; color:rgba(255,220,100,.7); display:block; font-weight:700; }
+.tb-xp {
+  background: var(--gold);
+  color: var(--brown-deep);
+  border-radius: 14px;
+  padding: 5px 12px;
+  font-size: 13px; font-weight: 900;
+  display: flex; align-items: center; gap: 4px;
+}
+.tb-lives { display:flex; gap:3px; font-size:20px; }
+
+/* PROGRESS BAR */
+.prog-bar-wrap { flex-shrink:0; height:9px; background:var(--gold-pale); border-bottom:2px solid rgba(212,160,23,.3); }
+.prog-bar-fill { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-bright)); transition:width .5s ease; border-radius:0 5px 5px 0; }
+
+/* ═══════════════════════════════════════════
+   GAME SELECT SCREEN
+═══════════════════════════════════════════ */
+#scGameSelect .game-list {
+  flex: 1; overflow-y: auto; padding: 14px 14px 24px;
+  display: flex; flex-direction: column; gap: 11px;
+}
+.game-card {
+  background: var(--white);
+  border: 3px solid var(--brown-light);
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 5px 0 var(--brown-light);
+  cursor: pointer;
+  transition: transform .1s, box-shadow .1s;
+  position: relative; overflow: hidden;
+}
+.game-card:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--brown-light); }
+.game-card.locked { opacity: .5; cursor: not-allowed; }
+.game-card.done { border-color: var(--green); box-shadow: 0 5px 0 var(--green-dark); }
+.game-card-accent {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 7px;
+  background: var(--gold); border-radius: 16px 0 0 16px;
+}
+.game-card.done .game-card-accent { background: var(--green); }
+.game-card.locked .game-card-accent { background: #bbb; }
+.gc-icon { font-size: 36px; flex-shrink: 0; }
+.gc-info { flex: 1; }
+.gc-name { font-family:'Fredoka One',sans-serif; font-size:17px; color:var(--brown-deep); }
+.gc-desc { font-size:11px; color:var(--brown-warm); font-weight:700; margin-top:2px; }
+.gc-stars { font-size:14px; letter-spacing:-1px; }
+.gc-badge {
+  flex-shrink:0; width:34px; height:34px;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:16px;
+}
+.gc-badge.done-b { background:var(--green); color:#fff; }
+.gc-badge.lock-b { background:#ddd; color:#999; }
+.gc-badge.next-b { background:var(--gold); color:var(--brown-deep); animation:pulse-b 1.5s infinite; }
+@keyframes pulse-b { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+.lang-chip {
+  flex-shrink:0;
+  display:flex; flex-direction:column; align-items:center;
+  background:var(--brown-deep); border-radius:14px;
+  padding:8px 14px; gap:2px;
+}
+.lang-chip-icon { font-size:20px; }
+.lang-chip-name { font-family:'Fredoka One',sans-serif; font-size:12px; color:var(--gold-bright); }
+.lang-chip-change { font-size:10px; color:rgba(255,220,100,.6); font-weight:700; }
+
+/* ═══════════════════════════════════════════
+   GAME 1 — KAMERA NUSANTARA
+═══════════════════════════════════════════ */
+#scKamera .cam-body { flex:1; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+.cam-video-wrap {
+  flex:1; position:relative; overflow:hidden;
+  background:#000;
+}
+#camVideo { width:100%; height:100%; object-fit:cover; display:block; }
+.cam-overlay {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:16px; padding:20px;
+}
+.cam-frame {
+  width:200px; height:200px;
+  border: 3px solid var(--gold-bright);
+  border-radius:24px;
+  box-shadow: 0 0 0 4px rgba(245,200,66,.25), inset 0 0 0 2px rgba(245,200,66,.15);
+  position:relative;
+}
+.cam-frame::before, .cam-frame::after,
+.cam-frame .cf-br, .cam-frame .cf-bl {
+  content:''; position:absolute; width:24px; height:24px;
+  border-color:var(--gold-bright); border-style:solid;
+}
+.cam-frame::before { top:-3px; left:-3px; border-width:4px 0 0 4px; border-radius:8px 0 0 0; }
+.cam-frame::after  { top:-3px; right:-3px; border-width:4px 4px 0 0; border-radius:0 8px 0 0; }
+.cam-frame .cf-br  { bottom:-3px; right:-3px; border-width:0 4px 4px 0; border-radius:0 0 8px 0; }
+.cam-frame .cf-bl  { bottom:-3px; left:-3px; border-width:0 0 4px 4px; border-radius:0 0 0 8px; }
+.cam-scan-line {
+  position:absolute; left:6px; right:6px; height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold-bright),transparent);
+  border-radius:2px;
+  animation:scan 2s ease-in-out infinite;
+}
+@keyframes scan { 0%{top:10px;opacity:0} 20%{opacity:1} 80%{opacity:1} 100%{top:185px;opacity:0} }
+.cam-hint {
+  background:rgba(62,31,0,.8); color:var(--gold-bright);
+  border-radius:16px; padding:10px 18px;
+  font-size:13px; font-weight:700; text-align:center;
+  border:1.5px solid rgba(212,160,23,.4);
+  backdrop-filter:blur(4px);
+}
+.cam-result-panel {
+  background:var(--brown-deep);
+  padding:16px 20px 20px;
+  flex-shrink:0;
+  border-top:3px solid var(--gold);
+  display:none;
+  flex-direction:column; gap:12px;
+}
+.cam-result-panel.visible { display:flex; }
+.cam-result-word {
+  font-family:'Fredoka One',sans-serif;
+  font-size:32px; color:var(--gold-bright);
+  text-align:center; letter-spacing:2px;
+}
+.cam-result-latin { font-size:14px; color:var(--cream); text-align:center; font-weight:700; }
+.cam-result-arti  { font-size:12px; color:rgba(255,220,100,.7); text-align:center; }
+.cam-result-anim  {
+  font-size:56px; text-align:center;
+  animation:pop-in .5s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes pop-in { 0%{transform:scale(0) rotate(-15deg)} 100%{transform:scale(1) rotate(0)} }
+.cam-btn-row { display:flex; gap:10px; }
+.btn-scan {
+  flex:1; background:var(--gold); color:var(--brown-deep);
+  border:3px solid var(--cream); border-radius:18px; padding:15px;
+  font-family:'Fredoka One',sans-serif; font-size:19px;
+  cursor:pointer; box-shadow:0 5px 0 rgba(0,0,0,.3);
+  transition:transform .1s, box-shadow .1s;
+}
+.btn-scan:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,.3); }
+.btn-next-game {
+  background:var(--green); color:#fff;
+  border:3px solid var(--green-dark); border-radius:18px; padding:15px 20px;
+  font-family:'Fredoka One',sans-serif; font-size:17px;
+  cursor:pointer; box-shadow:0 5px 0 var(--green-dark);
+  transition:transform .1s, box-shadow .1s;
+}
+.btn-next-game:active { transform:translateY(4px); box-shadow:0 1px 0 var(--green-dark); }
+.cam-items-row {
+  display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;
+}
+.cam-item-chip {
+  flex-shrink:0; background:rgba(255,255,255,.08);
+  border:1.5px solid rgba(212,160,23,.4);
+  border-radius:12px; padding:6px 12px;
+  cursor:pointer; text-align:center;
+  transition: background .2s, border-color .2s;
+}
+.cam-item-chip.sel { background:rgba(245,200,66,.2); border-color:var(--gold-bright); }
+.cam-item-chip .ci-emoji { font-size:22px; display:block; }
+.cam-item-chip .ci-label { font-size:10px; color:var(--cream); font-weight:700; }
+.cam-no-cam {
+  position:absolute; inset:0;
+  background:linear-gradient(160deg,#1a0d00,#3E1F00);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; padding:24px;
+}
+.cam-no-cam-emoji { font-size:72px; }
+.cam-no-cam-text { font-family:'Fredoka One',sans-serif; font-size:20px; color:var(--gold-bright); text-align:center; }
+.cam-no-cam-sub  { font-size:13px; color:rgba(255,220,100,.7); text-align:center; font-weight:600; }
+
+/* ═══════════════════════════════════════════
+   GAME 2 — NEMBANG YUK (VOICE)
+═══════════════════════════════════════════ */
+#scSuara .suara-body {
+  flex:1; overflow-y:auto; display:flex; flex-direction:column;
+  align-items:center; gap:16px; padding:20px 20px 30px;
+}
+.suara-card {
+  background:var(--brown-deep);
+  border-radius:24px;
+  width:100%; padding:24px 20px;
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  border:3px solid var(--gold);
+  box-shadow:0 6px 20px var(--shadow);
+}
+.suara-emoji { font-size:64px; animation:float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.suara-word {
+  font-family:'Fredoka One',sans-serif; font-size:36px; color:var(--gold-bright);
+  letter-spacing:3px; text-align:center;
+}
+.suara-latin { font-size:15px; color:var(--cream); font-weight:700; }
+.suara-arti  { font-size:12px; color:rgba(255,220,100,.6); }
+.btn-play-audio {
+  background:rgba(212,160,23,.2); border:2px solid var(--gold);
+  border-radius:16px; padding:10px 24px;
+  color:var(--gold-bright); font-family:'Fredoka One',sans-serif; font-size:16px;
+  cursor:pointer; display:flex; align-items:center; gap:8px;
+  transition:background .2s;
+}
+.btn-play-audio:active { background:rgba(212,160,23,.4); }
+.audio-wave {
+  display:flex; align-items:center; gap:3px; height:32px;
+}
+.wave-bar {
+  width:4px; background:var(--gold-bright); border-radius:4px;
+  animation:wave-anim 1s ease-in-out infinite;
+}
+.wave-bar:nth-child(1){height:10px;animation-delay:0s}
+.wave-bar:nth-child(2){height:20px;animation-delay:.1s}
+.wave-bar:nth-child(3){height:28px;animation-delay:.2s}
+.wave-bar:nth-child(4){height:16px;animation-delay:.3s}
+.wave-bar:nth-child(5){height:24px;animation-delay:.4s}
+.wave-bar:nth-child(6){height:12px;animation-delay:.5s}
+.wave-bar:nth-child(7){height:20px;animation-delay:.6s}
+@keyframes wave-anim { 0%,100%{transform:scaleY(.4)} 50%{transform:scaleY(1)} }
+.audio-wave.paused .wave-bar { animation-play-state:paused; transform:scaleY(.4); }
+
+.mic-section {
+  width:100%; display:flex; flex-direction:column; align-items:center; gap:14px;
+}
+.mic-instruction {
+  font-size:13px; color:var(--brown-mid); font-weight:700; text-align:center;
+}
+.btn-mic {
+  width:100px; height:100px;
+  border-radius:50%;
+  background:linear-gradient(145deg,var(--gold-bright),var(--gold));
+  border:5px solid var(--brown-deep);
+  box-shadow:0 8px 0 var(--brown-deep), 0 0 0 0 rgba(245,200,66,.4);
+  display:flex; align-items:center; justify-content:center;
+  font-size:40px;
+  cursor:pointer;
+  transition:transform .1s, box-shadow .1s;
+}
+.btn-mic.listening {
+  background:linear-gradient(145deg,#F44336,#C62828);
+  animation:mic-pulse 1s ease-in-out infinite;
+}
+@keyframes mic-pulse {
+  0%,100%{box-shadow:0 8px 0 var(--brown-deep),0 0 0 0 rgba(244,67,54,.5)}
+  50%{box-shadow:0 8px 0 var(--brown-deep),0 0 0 20px rgba(244,67,54,0)}
+}
+.btn-mic:active { transform:translateY(5px); box-shadow:0 3px 0 var(--brown-deep); }
+.mic-status { font-size:13px; color:var(--brown-warm); font-weight:700; text-align:center; min-height:20px; }
+
+.result-bubble {
+  width:100%; border-radius:20px; padding:16px 20px;
+  text-align:center; display:none; flex-direction:column; gap:8px;
+}
+.result-bubble.correct-rb { background:#E8F5E9; border:3px solid var(--green); display:flex; }
+.result-bubble.wrong-rb   { background:#FFEBEE; border:3px solid var(--red); display:flex; }
+.rb-emoji { font-size:40px; }
+.rb-text  { font-family:'Fredoka One',sans-serif; font-size:22px; }
+.rb-text.c { color:#1B5E20; }
+.rb-text.w { color:#B71C1C; }
+.rb-sub   { font-size:13px; font-weight:700; color:var(--brown-mid); }
+
+.suara-word-list {
+  width:100%; display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;
+}
+.sw-chip {
+  flex-shrink:0; background:var(--white);
+  border:2px solid var(--brown-light); border-radius:14px;
+  padding:8px 14px; cursor:pointer; text-align:center;
+  transition:all .2s;
+}
+.sw-chip.sel { border-color:var(--gold); background:var(--gold-pale); }
+.sw-chip.done { border-color:var(--green); background:#E8F5E9; }
+.sw-chip .sw-emoji { font-size:20px; display:block; }
+.sw-chip .sw-word  { font-family:'Fredoka One',sans-serif; font-size:12px; color:var(--brown-deep); }
+.sw-chip .sw-star  { font-size:10px; }
+.btn-next-w {
+  width:100%; background:var(--gold); color:var(--brown-deep);
+  border:3px solid var(--brown-deep); border-radius:18px; padding:15px;
+  font-family:'Fredoka One',sans-serif; font-size:19px; cursor:pointer;
+  box-shadow:0 5px 0 var(--brown-deep); transition:transform .1s, box-shadow .1s;
+}
+.btn-next-w:active { transform:translateY(4px); box-shadow:0 1px 0 var(--brown-deep); }
+
+/* ═══════════════════════════════════════════
+   GAME 3 — TENUN KATA
+═══════════════════════════════════════════ */
+#scTenun .tenun-body {
+  flex:1; overflow-y:auto;
+  display:flex; flex-direction:column;
+  padding:16px 16px 24px; gap:14px;
+}
+.tenun-word-img {
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:var(--brown-deep); border-radius:22px; padding:20px;
+  border:3px solid var(--gold); box-shadow:0 5px 20px var(--shadow);
+}
+.tenun-emoji { font-size:64px; line-height:1; }
+.tenun-clue  { font-size:14px; color:var(--cream); font-weight:700; }
+.tenun-arti  { font-size:11px; color:rgba(255,220,100,.6); }
+
+.answer-slots {
+  display:flex; justify-content:center; flex-wrap:wrap; gap:8px;
+  min-height:62px;
+}
+.a-slot {
+  width:50px; height:54px;
+  background:var(--white);
+  border:3px solid var(--brown-light);
+  border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fredoka One',sans-serif; font-size:22px; color:var(--brown-deep);
+  cursor:pointer; box-shadow:0 4px 0 var(--brown-light);
+  transition:all .2s;
+}
+.a-slot.filled { border-color:var(--gold); box-shadow:0 4px 0 var(--brown-mid); }
+.a-slot.correct { border-color:var(--green); background:#E8F5E9; color:#1B5E20; box-shadow:0 4px 0 var(--green-dark); }
+.a-slot.wrong   { border-color:var(--red); background:#FFEBEE; color:#B71C1C; box-shadow:0 4px 0 var(--red-dark); }
+
+.tile-label { font-size:12px; font-weight:800; color:var(--brown-mid); text-align:center; text-transform:uppercase; letter-spacing:1px; }
+.tiles-row {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:10px;
+}
+.t-tile {
+  width:54px; height:58px;
+  background:var(--white);
+  border:3px solid var(--brown-mid); border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fredoka One',sans-serif; font-size:22px; color:var(--brown-deep);
+  cursor:pointer; box-shadow:0 5px 0 var(--brown-mid);
+  transition:transform .1s, box-shadow .1s, opacity .2s;
+  user-select:none; -webkit-user-select:none;
+}
+.t-tile:active { transform:translateY(3px); box-shadow:0 2px 0 var(--brown-mid); }
+.t-tile.used   { opacity:.2; pointer-events:none; transform:translateY(3px); box-shadow:0 2px 0 var(--brown-mid); }
+
+.tenun-feedback {
+  min-height:44px; border-radius:16px; padding:10px 16px;
+  font-family:'Fredoka One',sans-serif; font-size:16px; text-align:center;
+}
+.tenun-feedback.cf { background:#E8F5E9; color:#1B5E20; border:2px solid var(--green); }
+.tenun-feedback.wf { background:#FFEBEE; color:#B71C1C; border:2px solid var(--red); }
+
+.tenun-progress-chips {
+  display:flex; gap:6px; overflow-x:auto; padding-bottom:4px;
+}
+.tp-chip {
+  flex-shrink:0; width:32px; height:32px; border-radius:50%;
+  border:2px solid var(--brown-light); background:var(--white);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:800; color:var(--brown-light);
+  transition:all .3s;
+}
+.tp-chip.done  { background:var(--green); border-color:var(--green-dark); color:#fff; }
+.tp-chip.cur   { background:var(--gold); border-color:var(--brown-mid); color:var(--brown-deep); }
+
+/* ═══════════════════════════════════════════
+   GAME 4 — TULIS UKIR
+═══════════════════════════════════════════ */
+#scTulis .tulis-body {
+  flex:1; overflow-y:auto;
+  display:flex; flex-direction:column; align-items:center;
+  padding:20px 16px 30px; gap:16px;
+}
+.tulis-card {
+  width:100%; background:var(--brown-deep);
+  border-radius:24px; padding:24px 20px;
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+  border:3px solid var(--gold); box-shadow:0 6px 20px var(--shadow);
+}
+.tulis-emoji { font-size:60px; }
+.tulis-label { font-size:13px; color:var(--cream); font-weight:700; }
+.tulis-kata-display {
+  display:flex; justify-content:center; gap:6px; flex-wrap:wrap;
+}
+.kd-letter {
+  width:48px; height:52px;
+  background:rgba(255,255,255,.1);
+  border:2px solid rgba(212,160,23,.4);
+  border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fredoka One',sans-serif; font-size:22px; color:var(--gold-bright);
+}
+.kd-letter.blank {
+  background:rgba(245,200,66,.15);
+  border:2px dashed var(--gold-bright);
+  color:transparent;
+}
+.kd-letter.filled-ok { border-color:var(--green); color:var(--green); }
+.kd-letter.filled-err{ border-color:var(--red); color:var(--red); }
+
+.tulis-input-section {
+  width:100%; display:flex; flex-direction:column; align-items:center; gap:14px;
+}
+.tulis-prompt { font-size:14px; color:var(--brown-mid); font-weight:700; text-align:center; }
+.tulis-input-row { display:flex; gap:10px; width:100%; }
+.tulis-input {
+  flex:1; padding:16px; border-radius:16px;
+  border:3px solid var(--brown-light); background:var(--white);
+  font-family:'Fredoka One',sans-serif; font-size:28px;
+  text-align:center; color:var(--brown-deep); outline:none;
+  text-transform:uppercase;
+  transition:border-color .2s;
+}
+.tulis-input:focus { border-color:var(--gold); }
+.tulis-input.ok  { border-color:var(--green); background:#E8F5E9; color:#1B5E20; }
+.tulis-input.err { border-color:var(--red);   background:#FFEBEE; color:#B71C1C; }
+.btn-cek {
+  background:var(--gold); color:var(--brown-deep);
+  border:3px solid var(--brown-deep); border-radius:16px;
+  padding:14px 20px; font-family:'Fredoka One',sans-serif;
+  font-size:17px; cursor:pointer;
+  box-shadow:0 5px 0 var(--brown-deep); transition:transform .1s, box-shadow .1s;
+}
+.btn-cek:active { transform:translateY(4px); box-shadow:0 1px 0 var(--brown-deep); }
+
+.tulis-keyboard {
+  width:100%; display:flex; flex-direction:column; gap:7px;
+}
+.kb-row { display:flex; justify-content:center; gap:6px; }
+.kb-key {
+  min-width:32px; height:44px;
+  background:var(--white); border:2px solid var(--brown-light);
+  border-radius:10px; padding:0 8px;
+  font-family:'Nunito',sans-serif; font-size:17px; font-weight:800;
+  color:var(--brown-deep); cursor:pointer;
+  box-shadow:0 3px 0 var(--brown-light);
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .1s, box-shadow .1s;
+}
+.kb-key:active { transform:translateY(2px); box-shadow:0 1px 0 var(--brown-light); }
+.kb-key.del { background:var(--brown-light); color:#fff; min-width:50px; font-size:16px; }
+.kb-key.enter { background:var(--gold); color:var(--brown-deep); min-width:60px; }
+.tulis-score-row { display:flex; gap:10px; width:100%; }
+.ts-chip {
+  flex:1; background:var(--white); border:2px solid var(--gold);
+  border-radius:14px; padding:10px; text-align:center;
+}
+.ts-chip .tsc-val { font-family:'Fredoka One',sans-serif; font-size:22px; color:var(--brown-deep); }
+.ts-chip .tsc-label { font-size:10px; color:var(--brown-warm); font-weight:700; text-transform:uppercase; }
+
+/* ═══════════════════════════════════════════
+   GAME 5 — CERDAS CERMAT
+═══════════════════════════════════════════ */
+#scKuis .kuis-body { flex:1; overflow-hidden; display:flex; flex-direction:column; gap:0; }
+.kuis-header {
+  flex-shrink:0; padding:12px 16px 8px;
+  display:flex; align-items:center; gap:12px;
+}
+.kuis-q-num { font-family:'Fredoka One',sans-serif; font-size:15px; color:var(--brown-mid); white-space:nowrap; }
+.kuis-track { flex:1; height:10px; background:var(--gold-pale); border-radius:8px; border:2px solid rgba(212,160,23,.3); overflow:hidden; }
+.kuis-fill  { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-bright)); transition:width .4s; }
+.timer-ring {
+  flex-shrink:0; width:46px; height:46px;
+  background:var(--brown-deep); border-radius:50%;
+  border:3px solid var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fredoka One',sans-serif; font-size:19px; color:var(--gold-bright);
+  transition:background .3s, border-color .3s;
+}
+.timer-ring.urgent { background:#C62828; border-color:var(--red); color:#fff; }
+.kuis-q-card {
+  flex-shrink:0; margin:0 14px;
+  background:var(--brown-deep); border-radius:22px;
+  padding:18px 16px; min-height:108px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+  border:3px solid var(--gold); box-shadow:0 5px 20px var(--shadow);
+}
+.kuis-q-img { font-size:52px; line-height:1; }
+.kuis-q-text {
+  font-family:'Fredoka One',sans-serif; font-size:17px;
+  color:var(--gold-bright); text-align:center; line-height:1.3;
+}
+.kuis-opts { flex:1; overflow-y:auto; padding:12px 14px 20px; display:flex; flex-direction:column; gap:9px; }
+.kuis-opt {
+  width:100%; background:var(--white);
+  border:3px solid var(--brown-light); border-radius:18px;
+  padding:14px 16px; cursor:pointer;
+  display:flex; align-items:center; gap:12px;
+  box-shadow:0 4px 0 var(--brown-light);
+  transition:transform .1s, box-shadow .1s;
+  font-family:'Nunito',sans-serif; font-size:16px; font-weight:800; color:var(--brown-deep);
+  text-align:left;
+}
+.kuis-opt:active { transform:translateY(3px); box-shadow:0 1px 0 var(--brown-light); }
+.kuis-opt.correct{ background:linear-gradient(135deg,#E8F5E9,#C8E6C9); border-color:var(--green); color:#1B5E20; box-shadow:0 4px 0 var(--green-dark); }
+.kuis-opt.wrong  { background:linear-gradient(135deg,#FFEBEE,#FFCDD2); border-color:var(--red); color:#B71C1C; box-shadow:0 4px 0 var(--red-dark); }
+.kuis-opt.disabled { pointer-events:none; opacity:.55; }
+.opt-ltr {
+  width:32px; height:32px; border-radius:10px; flex-shrink:0;
+  background:var(--gold-pale); border:1.5px solid var(--gold);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fredoka One',sans-serif; font-size:15px; color:var(--brown-deep);
+}
+.kuis-opt.correct .opt-ltr { background:var(--green); border-color:var(--green-dark); color:#fff; }
+.kuis-opt.wrong   .opt-ltr { background:var(--red); border-color:var(--red-dark); color:#fff; }
+.kuis-feedback {
+  flex-shrink:0; padding:10px 16px;
+  font-family:'Fredoka One',sans-serif; font-size:17px; text-align:center;
+  min-height:44px;
+}
+.kuis-feedback.cf { color:#1B5E20; background:#E8F5E9; border-top:2px solid var(--green); }
+.kuis-feedback.wf { color:#B71C1C; background:#FFEBEE; border-top:2px solid var(--red); }
+
+/* ═══════════════════════════════════════════
+   GAME 6 — PAPAN JUARA
+═══════════════════════════════════════════ */
+#scPapan .papan-body {
+  flex:1; overflow-y:auto;
+  display:flex; flex-direction:column; align-items:center;
+  padding:20px 16px 40px; gap:0;
+}
+.papan-trophy-wrap {
+  position:relative; margin-bottom:10px;
+}
+.papan-trophy { font-size:100px; display:block; text-align:center; animation:trophy-in .8s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes trophy-in { 0%{transform:scale(0) rotate(-20deg);opacity:0} 100%{transform:scale(1) rotate(0);opacity:1} }
+.trophy-sparks {
+  position:absolute; inset:-30px;
+  display:flex; align-items:center; justify-content:center;
+}
+.spark {
+  position:absolute; font-size:16px;
+  animation:spark-fly 1s ease-out .5s both;
+}
+@keyframes spark-fly {
+  0%{transform:translate(0,0) scale(0);opacity:0}
+  50%{opacity:1}
+  100%{transform:translate(var(--tx),var(--ty)) scale(1);opacity:0}
+}
+.papan-title {
+  font-family:'Fredoka One',sans-serif; font-size:30px; color:var(--brown-deep);
+  text-align:center; margin-bottom:4px;
+}
+.papan-stars { font-size:36px; letter-spacing:4px; text-align:center; margin-bottom:4px; }
+.papan-score-row {
+  display:flex; gap:12px; width:100%; margin-bottom:16px; margin-top:10px;
+}
+.papan-stat {
+  flex:1; background:var(--white);
+  border:3px solid var(--gold); border-radius:18px;
+  padding:12px 8px; text-align:center;
+  box-shadow:0 4px 0 var(--brown-light);
+}
+.ps-val { font-family:'Fredoka One',sans-serif; font-size:24px; color:var(--brown-deep); }
+.ps-label { font-size:10px; color:var(--brown-warm); font-weight:700; text-transform:uppercase; }
+.papan-new-badge {
+  width:100%; background:linear-gradient(135deg,var(--brown-deep),var(--brown-mid));
+  border-radius:22px; padding:18px 20px;
+  border:3px solid var(--gold);
+  display:flex; align-items:center; gap:16px;
+  margin-bottom:16px;
+  animation:badge-slide .6s ease .4s both;
+}
+@keyframes badge-slide { from{transform:translateX(-60px);opacity:0} to{transform:none;opacity:1} }
+.new-badge-icon { font-size:48px; flex-shrink:0; }
+.new-badge-info {}
+.new-badge-tag { font-size:10px; color:var(--gold); font-weight:900; text-transform:uppercase; letter-spacing:1px; }
+.new-badge-name { font-family:'Fredoka One',sans-serif; font-size:20px; color:var(--gold-bright); }
+.new-badge-desc { font-size:12px; color:rgba(255,220,100,.7); font-weight:600; margin-top:2px; }
+
+.papan-badges-section { width:100%; margin-bottom:16px; }
+.pb-title { font-size:12px; font-weight:900; color:var(--brown-mid); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+.badges-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.badge-cell {
+  background:var(--white); border:2px solid var(--gold-pale);
+  border-radius:16px; padding:10px 6px;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  text-align:center;
+}
+.badge-cell.earned { border-color:var(--gold); background:var(--gold-pale); }
+.bc-icon { font-size:26px; }
+.bc-name { font-size:9px; font-weight:800; color:var(--brown-deep); line-height:1.2; }
+.bc-lock { font-size:22px; opacity:.25; }
+
+.papan-leaderboard {
+  width:100%; margin-bottom:16px;
+}
+.lb-title { font-size:12px; font-weight:900; color:var(--brown-mid); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+.lb-entry {
+  background:var(--white); border:2px solid var(--gold-pale);
+  border-radius:14px; padding:10px 14px; margin-bottom:8px;
+  display:flex; align-items:center; gap:12px;
+}
+.lb-entry.me { border-color:var(--gold); background:var(--gold-pale); }
+.lb-rank { font-family:'Fredoka One',sans-serif; font-size:20px; color:var(--brown-light); width:28px; text-align:center; }
+.lb-name { flex:1; font-weight:800; font-size:14px; color:var(--brown-deep); }
+.lb-xp { font-family:'Fredoka One',sans-serif; font-size:15px; color:var(--brown-mid); }
+
+.papan-btns { display:flex; flex-direction:column; gap:10px; width:100%; }
+.btn-lanjut {
+  width:100%; background:var(--gold); color:var(--brown-deep);
+  border:3px solid var(--brown-deep); border-radius:18px; padding:17px;
+  font-family:'Fredoka One',sans-serif; font-size:21px; cursor:pointer;
+  box-shadow:0 5px 0 var(--brown-deep); transition:transform .1s, box-shadow .1s;
+}
+.btn-lanjut:active { transform:translateY(4px); box-shadow:0 1px 0 var(--brown-deep); }
+.btn-share {
+  width:100%; background:var(--white); color:var(--brown-mid);
+  border:3px solid var(--brown-light); border-radius:18px; padding:14px;
+  font-family:'Fredoka One',sans-serif; font-size:17px; cursor:pointer;
+  box-shadow:0 4px 0 var(--brown-light);
+}
+
+/* CONFETTI */
+.confetti-layer { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:200; }
+.conf {
+  position:absolute; border-radius:3px;
+  animation:conf-fall linear forwards;
+}
+@keyframes conf-fall {
+  0%{transform:translateY(-20px) rotate(0);opacity:1}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+/* TOAST */
+#toast {
+  position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--brown-deep); color:var(--gold-bright);
+  border:2px solid var(--gold); border-radius:18px;
+  padding:12px 24px; font-family:'Fredoka One',sans-serif; font-size:16px;
+  box-shadow:0 4px 20px rgba(0,0,0,.4);
+  z-index:999; opacity:0; pointer-events:none;
+  transition:opacity .3s, transform .3s; white-space:nowrap;
+}
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* RESULT OVERLAY (shared) */
+.result-overlay {
+  position:fixed; inset:0;
+  background:linear-gradient(160deg,#1a0800,var(--brown-deep));
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; padding:24px; z-index:100;
+}
+.result-overlay.show { display:flex; }
+.ro-icon { font-size:80px; animation:trophy-in .7s cubic-bezier(.34,1.56,.64,1) both; }
+.ro-title { font-family:'Fredoka One',sans-serif; font-size:30px; color:var(--gold-bright); text-align:center; }
+.ro-stars { font-size:40px; letter-spacing:4px; }
+.ro-score { font-family:'Fredoka One',sans-serif; font-size:18px; color:var(--cream); text-align:center; }
+.ro-xp    { background:var(--gold); color:var(--brown-deep); border-radius:22px; padding:12px 36px; font-family:'Fredoka One',sans-serif; font-size:24px; }
+.btn-ro-cont {
+  width:100%; background:var(--gold); color:var(--brown-deep);
+  border:3px solid var(--cream); border-radius:18px; padding:16px;
+  font-family:'Fredoka One',sans-serif; font-size:20px; cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,0,0,.3);
+}
+.btn-ro-retry {
+  width:100%; background:rgba(255,255,255,.1); color:var(--cream);
+  border:2px solid rgba(255,255,255,.3); border-radius:18px; padding:13px;
+  font-family:'Fredoka One',sans-serif; font-size:17px; cursor:pointer;
+}
+
+/* ═══════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════ */
+.hidden { display:none !important; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+.shake { animation:shake .4s ease; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 0 — GAME SELECT
+══════════════════════════════════════════════════ -->
+<div id="scGameSelect" class="screen active">
+  <div class="top-bar">
+    <button class="tb-back" onclick="window.location.href='peta.html'">←</button>
+    <div class="tb-title">
+      Game Arena
+      <small id="gs-lang-label">Bahasa Jawa</small>
+    </div>
+    <div class="lang-chip" onclick="goHome()">
+      <span class="lang-chip-icon" id="gs-lang-icon">🏯</span>
+      <span class="lang-chip-name" id="gs-lang-name">Jawa</span>
+      <span class="lang-chip-change">ganti</span>
+    </div>
+  </div>
+  <div style="flex-shrink:0;padding:10px 14px 4px;display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:12px;font-weight:900;color:var(--brown-mid);text-transform:uppercase;letter-spacing:1px">Level <span id="gs-level">1</span> · <span id="gs-level-topic">Kosakata Benda & Tubuh</span></div>
+    <div class="tb-xp">⚡ <span id="gs-xp">0</span> XP</div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="gs-prog" style="width:0%"></div></div>
+  <div class="game-list" id="gameList"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 1 — KAMERA NUSANTARA
+══════════════════════════════════════════════════ -->
+<div id="scKamera" class="screen">
+  <div class="top-bar">
+    <button class="tb-back" onclick="showScreen('scGameSelect')">←</button>
+    <div class="tb-title">📸 Kamera Nusantara<small>Game 1 — Scan Benda</small></div>
+    <div class="tb-lives" id="cam-lives">❤️❤️❤️</div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="cam-prog" style="width:20%"></div></div>
+  <div class="cam-body">
+    <div class="cam-video-wrap">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="cam-overlay" id="camOverlay">
+        <div class="cam-frame">
+          <div class="cf-br"></div><div class="cf-bl"></div>
+          <div class="cam-scan-line"></div>
+        </div>
+        <div class="cam-hint" id="camHint">📷 Pilih benda di bawah, lalu tap SCAN!</div>
+      </div>
+      <div class="cam-no-cam hidden" id="camNoCam">
+        <div class="cam-no-cam-emoji">📸</div>
+        <div class="cam-no-cam-text">Yuk, temukan benda-benda seru!</div>
+        <div class="cam-no-cam-sub">Pilih benda di bawah ini dan pelajari namanya dalam bahasa daerah!</div>
+      </div>
+    </div>
+    <div style="background:var(--brown-deep);padding:10px 14px;border-top:2px solid rgba(212,160,23,.3)">
+      <div class="cam-items-row" id="camItemsRow"></div>
+    </div>
+    <div class="cam-result-panel" id="camResultPanel">
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="cam-result-anim" id="camResultAnim">👁️</div>
+        <div style="flex:1">
+          <div class="cam-result-word" id="camResultWord">MRIPAT</div>
+          <div class="cam-result-latin" id="camResultLatin">Dibaca: mri-pat</div>
+          <div class="cam-result-arti" id="camResultArti">Artinya: Mata</div>
+        </div>
+      </div>
+      <div class="cam-btn-row">
+        <button class="btn-scan" id="btnScan" onclick="doScan()">🔍 Scan!</button>
+        <button class="btn-next-game" id="btnCamNext" onclick="finishGame1()">Lanjut 🗣️</button>
+      </div>
+    </div>
+    <div style="padding:10px 14px 14px;background:var(--cream);flex-shrink:0" id="camScanRow">
+      <button class="btn-scan" style="width:100%" onclick="doScan()">🔍 Scan Benda!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 2 — NEMBANG YUK
+══════════════════════════════════════════════════ -->
+<div id="scSuara" class="screen">
+  <div class="top-bar">
+    <button class="tb-back" onclick="showScreen('scGameSelect')">←</button>
+    <div class="tb-title">🗣️ Nembang Yuk!<small>Game 2 — Ucapkan Kata</small></div>
+    <div class="tb-xp">⚡ <span id="suara-xp">+0</span></div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="suara-prog" style="width:0%"></div></div>
+  <div class="suara-body">
+    <div style="font-size:12px;font-weight:800;color:var(--brown-mid);text-transform:uppercase;letter-spacing:1px;width:100%">Pilih kata untuk diucapkan:</div>
+    <div class="suara-word-list" id="suaraWordList"></div>
+    <div class="suara-card">
+      <div class="suara-emoji" id="suaraEmoji">👁️</div>
+      <div class="suara-word" id="suaraWord">MRIPAT</div>
+      <div class="suara-latin" id="suaraLatin">Dibaca: mri-pat</div>
+      <div class="suara-arti" id="suaraArti">Artinya: Mata</div>
+      <button class="btn-play-audio" id="btnPlayAudio" onclick="playAudio()">
+        🔊 Dengar Contoh
+        <div class="audio-wave paused" id="audioWave">
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+          <div class="wave-bar"></div>
+        </div>
+      </button>
+    </div>
+    <div class="mic-section">
+      <div class="mic-instruction" id="micInstr">Dengarkan dulu, lalu ucapkan kata tersebut!</div>
+      <button class="btn-mic" id="btnMic" onclick="toggleMic()">🎤</button>
+      <div class="mic-status" id="micStatus">Tekan mikrofon untuk mulai bicara</div>
+    </div>
+    <div class="result-bubble" id="suaraResult">
+      <div class="rb-emoji" id="rbEmoji">⭐</div>
+      <div class="rb-text" id="rbText">Hebat!</div>
+      <div class="rb-sub" id="rbSub">Pengucapanmu sudah benar!</div>
+    </div>
+    <button class="btn-next-w" id="suaraNextBtn" onclick="suaraNext()" style="width:100%">Kata Berikutnya →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 3 — TENUN KATA
+══════════════════════════════════════════════════ -->
+<div id="scTenun" class="screen">
+  <div class="top-bar">
+    <button class="tb-back" onclick="showScreen('scGameSelect')">←</button>
+    <div class="tb-title">🧱 Tenun Kata<small>Game 3 — Susun Huruf</small></div>
+    <div class="tb-lives" id="tenun-lives">❤️❤️❤️</div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="tenun-prog" style="width:0%"></div></div>
+  <div class="tenun-body">
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px" id="tenunChips"></div>
+    <div class="tenun-word-img">
+      <div class="tenun-emoji" id="tenunEmoji">👁️</div>
+      <div class="tenun-clue" id="tenunClue">Susun huruf ini dalam Bahasa Jawa:</div>
+      <div class="tenun-arti" id="tenunArti">Artinya: Mata</div>
+    </div>
+    <div class="answer-slots" id="tenunSlots"></div>
+    <div class="tile-label">Tap huruf untuk mengisi kotak ⬆️</div>
+    <div style="display:flex;gap:10px;align-items:center;margin:12px 0 0">
+      <button class="btn-scan" style="flex:1" onclick="resetTenunWord()">Reset Kata</button>
+    </div>
+    <div class="tiles-row" id="tenunTiles"></div>
+    <div class="tenun-feedback" id="tenunFeedback"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 4 — TULIS UKIR
+══════════════════════════════════════════════════ -->
+<div id="scTulis" class="screen">
+  <div class="top-bar">
+    <button class="tb-back" onclick="showScreen('scGameSelect')">←</button>
+    <div class="tb-title">✍️ Tulis Ukir<small>Game 4 — Isi Huruf</small></div>
+    <div class="tb-xp">⚡ <span id="tulis-xp">+0</span></div>
+  </div>
+  <div class="prog-bar-wrap"><div class="prog-bar-fill" id="tulis-prog" style="width:0%"></div></div>
+  <div class="tulis-body">
+    <div class="tulis-score-row">
+      <div class="ts-chip"><div class="tsc-val" id="tulis-score">0</div><div class="tsc-label">Benar</div></div>
+      <div class="ts-chip"><div class="tsc-val" id="tulis-total">0</div><div class="tsc-label">Total</div></div>
+      <div class="ts-chip"><div class="tsc-val" id="tulis-streak">🔥0</div><div class="tsc-label">Streak</div></div>
+    </div>
+    <div class="tulis-card">
+      <div class="tulis-emoji" id="tulisEmoji">👁️</div>
+      <div class="tulis-label" id="tulisLabel">Lengkapi kata ini dalam Bahasa Jawa:</div>
+      <div class="tulis-kata-display" id="tulisDisplay"></div>
+    </div>
+    <div class="tulis-input-section">
+      <div class="tulis-prompt" id="tulisPrompt">Ketik huruf yang hilang (1 huruf):</div>
+      <div class="tulis-input-row">
+        <input class="tulis-input" id="tulisInput" maxlength="3" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="btn-cek" onclick="cekTulis()">Cek!</button>
+      </div>
+    </div>
+    <div class="tulis-keyboard">
+      <div class="kb-row" id="kb-r1"></div>
+      <div class="kb-row" id="kb-r2"></div>
+      <div class="kb-row" id="kb-r3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 5 — CERDAS CERMAT
+══════════════════════════════════════════════════ -->
+<div id="scKuis" class="screen">
+  <div class="top-bar">
+    <button class="tb-back" onclick="confirmLeaveKuis()">✕</button>
+    <div class="tb-title">⚡ Cerdas Cermat<small>Game 5 — Ujian Level</small></div>
+    <div class="tb-xp">🏅 <span id="kuis-score">0</span></div>
+  </div>
+  <div class="kuis-body">
+    <div class="kuis-header">
+      <div class="kuis-q-num">Soal <span id="kuis-num">1</span>/10</div>
+      <div class="kuis-track"><div class="kuis-fill" id="kuis-prog" style="width:10%"></div></div>
+      <div class="timer-ring" id="kuis-timer">10</div>
+    </div>
+    <div class="kuis-q-card">
+      <div class="kuis-q-img" id="kuis-img">👁️</div>
+      <div class="kuis-q-text" id="kuis-text">Apa nama benda ini?</div>
+    </div>
+    <div class="kuis-opts" id="kuisOpts"></div>
+    <div class="kuis-feedback" id="kuisFeedback"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 6 — PAPAN JUARA
+══════════════════════════════════════════════════ -->
+<div id="scPapan" class="screen">
+  <div class="top-bar">
+    <button class="tb-back" onclick="showScreen('scGameSelect');initGameSelect()">🏠</button>
+    <div class="tb-title">🏆 Papan Juara<small>Level Selesai!</small></div>
+    <div class="tb-xp">⚡ <span id="papan-xp">0</span> XP</div>
+  </div>
+  <div class="papan-body">
+    <div class="papan-trophy-wrap">
+      <span class="papan-trophy" id="papanTrophy">🏆</span>
+      <div class="trophy-sparks" id="trophySparks"></div>
+    </div>
+    <div class="papan-title" id="papanTitle">Luar Biasa!</div>
+    <div class="papan-stars" id="papanStars">⭐⭐⭐</div>
+    <div class="papan-score-row">
+      <div class="papan-stat"><div class="ps-val" id="ps-xp">+50</div><div class="ps-label">XP Didapat</div></div>
+      <div class="papan-stat"><div class="ps-val" id="ps-score">9/10</div><div class="ps-label">Jawaban</div></div>
+      <div class="papan-stat"><div class="ps-val" id="ps-total-xp">0</div><div class="ps-label">Total XP</div></div>
+    </div>
+    <div class="papan-new-badge" id="papanNewBadge">
+      <div class="new-badge-icon" id="nbIcon">🦅</div>
+      <div class="new-badge-info">
+        <div class="new-badge-tag">Lencana Baru!</div>
+        <div class="new-badge-name" id="nbName">Pendekar Mata Elang</div>
+        <div class="new-badge-desc" id="nbDesc">Kamu berhasil menguasai Level 1!</div>
+      </div>
+    </div>
+    <div class="papan-badges-section">
+      <div class="pb-title">Koleksi Lencanamu</div>
+      <div class="badges-grid" id="papanBadges"></div>
+    </div>
+    <div class="papan-leaderboard">
+      <div class="lb-title">Papan Skor Mingguan</div>
+      <div id="lbList"></div>
+    </div>
+    <div class="papan-btns">
+      <button class="btn-lanjut" onclick="lanjutLevel()">Lanjut Level Berikutnya! 🚀</button>
+      <button class="btn-share" onclick="shareResult()">📤 Bagikan Hasil</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT OVERLAY (kuis / game end) -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="ro-icon" id="roIcon">🏆</div>
+  <div class="ro-title" id="roTitle">Hebat!</div>
+  <div class="ro-stars" id="roStars">⭐⭐⭐</div>
+  <div class="ro-score" id="roScore">Semua benar!</div>
+  <div class="ro-xp" id="roXP">+50 XP</div>
+  <button class="btn-ro-cont" id="roContBtn">Lanjut →</button>
+  <button class="btn-ro-retry" onclick="retryGame()">Main Lagi 🔄</button>
+</div>
+
+<div class="confetti-layer" id="confLayer"></div>
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════ -->
+<script>
+/* ────────────────────────────────────────────
+   STORAGE
+──────────────────────────────────────────── */
+const SK = 'garuBelajar_v3';
+const SK_FALLBACK = 'garuBelajar_v2';
+const SK_FALLBACK_2 = 'garuBelajar';
+function gd() {
+  try {
+    const raw = localStorage.getItem(SK) || localStorage.getItem(SK_FALLBACK) || localStorage.getItem(SK_FALLBACK_2);
+    return JSON.parse(raw) || {};
+  } catch {
+    return {};
+  }
+}
+function sd(d) {
+  localStorage.setItem(SK, JSON.stringify(d));
+  if (localStorage.getItem(SK_FALLBACK)) localStorage.removeItem(SK_FALLBACK);
+  if (localStorage.getItem(SK_FALLBACK_2)) localStorage.removeItem(SK_FALLBACK_2);
+}
+
+// If another tab changed the stored user (e.g. new name entered), reload to reflect reset
+window.addEventListener('storage', ev => {
+  if (!ev) return;
+  if (ev.key === SK) location.reload();
+});
+
+/* ────────────────────────────────────────────
+   LANGUAGES
+──────────────────────────────────────────── */
+const LANGS = [
+  { id:'jawa',    name:'Jawa',        region:'Jawa Tengah & Timur', speakers:'~98 juta penutur', bg:'#FFF3E0', icon:'🏯', color:'#FF8C00' },
+  { id:'sunda',   name:'Sunda',       region:'Jawa Barat',          speakers:'~42 juta penutur', bg:'#E8F5E9', icon:'🌿', color:'#388E3C' },
+  { id:'batak',   name:'Batak',       region:'Sumatra Utara',       speakers:'~8 juta penutur',  bg:'#F3E5F5', icon:'⛰️', color:'#7B1FA2' },
+  { id:'minang',  name:'Minangkabau', region:'Sumatra Barat',       speakers:'~7 juta penutur',  bg:'#E3F2FD', icon:'🏠', color:'#1565C0' },
+  { id:'bugis',   name:'Bugis',       region:'Sulawesi Selatan',    speakers:'~5 juta penutur',  bg:'#FFF8E1', icon:'⛵', color:'#F57F17' },
+  { id:'bali',    name:'Bali',        region:'Bali',                speakers:'~4 juta penutur',  bg:'#FCE4EC', icon:'🌺', color:'#C62828' },
+  { id:'madura',  name:'Madura',      region:'Jawa Timur & Madura', speakers:'~14 juta penutur', bg:'#E8EAF6', icon:'🐂', color:'#283593' },
+  { id:'aceh',    name:'Aceh',        region:'Aceh',                speakers:'~3 juta penutur',  bg:'#E0F7FA', icon:'🕌', color:'#006064' },
+  { id:'banjar',  name:'Banjar',      region:'Kalimantan Selatan',  speakers:'~4 juta penutur',  bg:'#F9FBE7', icon:'🌴', color:'#558B2F' },
+  { id:'ambon',   name:'Ambon',       region:'Maluku',              speakers:'~300 ribu penutur',bg:'#E3F2FD', icon:'🐚', color:'#0277BD' },
+  { id:'dayak',   name:'Dayak',       region:'Kalimantan Tengah',   speakers:'~1,2 juta penutur',bg:'#FBE9E7', icon:'🦅', color:'#BF360C' },
+  { id:'papua',   name:'Papua',       region:'Papua',               speakers:'Beragam dialek',   bg:'#F1F8E9', icon:'🌏', color:'#33691E' },
+  { id:'betawi',  name:'Betawi',      region:'DKI Jakarta',         speakers:'~5 juta penutur',  bg:'#FFF3E0', icon:'🎭', color:'#E65100' },
+  { id:'sasak',   name:'Sasak',       region:'Lombok / NTB',        speakers:'~2,1 juta penutur',bg:'#EDE7F6', icon:'🏝️', color:'#4527A0' },
+  { id:'manado',  name:'Manado',      region:'Sulawesi Utara',      speakers:'~1,5 juta penutur',bg:'#E8F5E9', icon:'🌊', color:'#1B5E20' },
+];
+
+/* ────────────────────────────────────────────
+   VOCABULARY DATABASE (all 15 languages × 5 levels)
+──────────────────────────────────────────── */
+const VOCAB_BASE = {
+  // Level 1: Benda & Tubuh
+  lv1: [
+    { emoji:'👁️', id:'mata',    indo:'Mata',    label:'Anggota Tubuh' },
+    { emoji:'👃', id:'hidung',  indo:'Hidung',  label:'Anggota Tubuh' },
+    { emoji:'👂', id:'telinga', indo:'Telinga', label:'Anggota Tubuh' },
+    { emoji:'🖐️', id:'tangan',  indo:'Tangan',  label:'Anggota Tubuh' },
+    { emoji:'🦶', id:'kaki',    indo:'Kaki',    label:'Anggota Tubuh' },
+    { emoji:'👄', id:'mulut',   indo:'Mulut',   label:'Anggota Tubuh' },
+    { emoji:'🏠', id:'rumah',   indo:'Rumah',   label:'Benda' },
+    { emoji:'💧', id:'air',     indo:'Air',     label:'Benda' },
+    { emoji:'☀️', id:'matahari',indo:'Matahari',label:'Alam' },
+    { emoji:'🌙', id:'bulan',   indo:'Bulan',   label:'Alam' },
+  ],
+  // Level 2: Keluarga & Kata Kerja
+  lv2: [
+    { emoji:'👨', id:'ayah',   indo:'Ayah',   label:'Keluarga' },
+    { emoji:'👩', id:'ibu',    indo:'Ibu',    label:'Keluarga' },
+    { emoji:'👧', id:'adik',   indo:'Adik',   label:'Keluarga' },
+    { emoji:'👦', id:'kakak',  indo:'Kakak',  label:'Keluarga' },
+    { emoji:'🍚', id:'makan',  indo:'Makan',  label:'Kata Kerja' },
+    { emoji:'🥤', id:'minum',  indo:'Minum',  label:'Kata Kerja' },
+    { emoji:'😴', id:'tidur',  indo:'Tidur',  label:'Kata Kerja' },
+    { emoji:'🏃', id:'lari',   indo:'Lari',   label:'Kata Kerja' },
+    { emoji:'📚', id:'belajar',indo:'Belajar',label:'Kata Kerja' },
+    { emoji:'😄', id:'senang', indo:'Senang', label:'Perasaan' },
+  ],
+  // Level 3: Alam & Hewan
+  lv3: [
+    { emoji:'🐄', id:'sapi',   indo:'Sapi',   label:'Hewan' },
+    { emoji:'🐔', id:'ayam',   indo:'Ayam',   label:'Hewan' },
+    { emoji:'🐟', id:'ikan',   indo:'Ikan',   label:'Hewan' },
+    { emoji:'🐘', id:'gajah',  indo:'Gajah',  label:'Hewan' },
+    { emoji:'🌴', id:'pohon',  indo:'Pohon',  label:'Alam' },
+    { emoji:'🌸', id:'bunga',  indo:'Bunga',  label:'Alam' },
+    { emoji:'🌊', id:'laut',   indo:'Laut',   label:'Alam' },
+    { emoji:'⛰️', id:'gunung', indo:'Gunung', label:'Alam' },
+    { emoji:'🌧️', id:'hujan',  indo:'Hujan',  label:'Cuaca' },
+    { emoji:'🏡', id:'desa',   indo:'Desa',   label:'Tempat' },
+  ],
+  // Level 4: Kata Tanya & Percakapan
+  lv4: [
+    { emoji:'❓', id:'apa',    indo:'Apa',    label:'Kata Tanya' },
+    { emoji:'👤', id:'siapa',  indo:'Siapa',  label:'Kata Tanya' },
+    { emoji:'📍', id:'dimana', indo:'Di mana',label:'Kata Tanya' },
+    { emoji:'🕐', id:'kapan',  indo:'Kapan',  label:'Kata Tanya' },
+    { emoji:'🤔', id:'kenapa', indo:'Kenapa', label:'Kata Tanya' },
+    { emoji:'👋', id:'halo',   indo:'Halo',   label:'Sapaan' },
+    { emoji:'👍', id:'ya',     indo:'Ya',     label:'Percakapan' },
+    { emoji:'👎', id:'tidak',  indo:'Tidak',  label:'Percakapan' },
+    { emoji:'😊', id:'baik',   indo:'Baik',   label:'Percakapan' },
+    { emoji:'🙋', id:'saya',   indo:'Saya',   label:'Percakapan' },
+  ],
+  // Level 5: Sopan Santun
+  lv5: [
+    { emoji:'🙏', id:'terimakasih',indo:'Terima kasih',label:'Sopan Santun' },
+    { emoji:'😔', id:'maaf',       indo:'Maaf',        label:'Sopan Santun' },
+    { emoji:'🤝', id:'tolong',     indo:'Tolong',      label:'Sopan Santun' },
+    { emoji:'😊', id:'sama-sama',  indo:'Sama-sama',   label:'Sopan Santun' },
+    { emoji:'🌟', id:'bagus',      indo:'Bagus',       label:'Pujian' },
+    { emoji:'❤️', id:'sayang',     indo:'Sayang',      label:'Perasaan' },
+    { emoji:'🌅', id:'selamat-pagi',indo:'Selamat pagi',label:'Sapaan' },
+    { emoji:'🌆', id:'selamat-sore',indo:'Selamat sore',label:'Sapaan' },
+    { emoji:'🌙', id:'selamat-malam',indo:'Selamat malam',label:'Sapaan' },
+    { emoji:'👏', id:'hebat',      indo:'Hebat',       label:'Pujian' },
+  ]
+};
+
+const TRANSLATIONS = {
+  jawa: {
+    mata:'Mripat', hidung:'Irung', telinga:'Kuping', tangan:'Tangan', kaki:'Sikil', mulut:'Tutuk',
+    rumah:'Omah', air:'Banyu', matahari:'Srengenge', bulan:'Wulan',
+    ayah:'Bapak', ibu:'Ibu', adik:'Adhi', kakak:'Kakang', makan:'Mangan', minum:'Ngombe', tidur:'Turu', lari:'Mlayu', belajar:'Sinau', senang:'Bungah',
+    sapi:'Lembu', ayam:'Pitik', ikan:'Iwak', gajah:'Gajah', pohon:'Wit', bunga:'Kembang', laut:'Segara', gunung:'Gunung', hujan:'Udan', desa:'Ndesa',
+    apa:'Opo', siapa:'Sopo', dimana:'Nandi', kapan:'Kapan', kenapa:'Kenopo', halo:'Halo', ya:'Iya', tidak:'Ora', baik:'Apik', saya:'Aku',
+    terimakasih:'Matur nuwun', maaf:'Nyuwun pangapunten', tolong:'Tulung', 'sama-sama':'Sami-sami', bagus:'Apik', sayang:'Tresna', 'selamat-pagi':'Sugeng enjing', 'selamat-sore':'Sugeng sonten', 'selamat-malam':'Sugeng ndalu', hebat:'Hebat'
+  },
+  sunda: {
+    mata:'Panon', hidung:'Irung', telinga:'Ceuli', tangan:'Leungeun', kaki:'Suku', mulut:'Baham',
+    rumah:'Imah', air:'Cai', matahari:'Panonpoe', bulan:'Bulan',
+    ayah:'Bapa', ibu:'Indung', adik:'Adi', kakak:'Akang', makan:'Dahar', minum:'Nginum', tidur:'Sare', lari:'Lumpat', belajar:'Diajar', senang:'Bungah',
+    sapi:'Sapi', ayam:'Hayam', ikan:'Lauk', gajah:'Gajah', pohon:'Tangkal', bunga:'Kembang', laut:'Laut', gunung:'Gunung', hujan:'Hujan', desa:'Desa',
+    apa:'Naon', siapa:'Saha', dimana:'Di mana', kapan:'Iraha', kenapa:'Naha', halo:'Halo', ya:'Enya', tidak:'Henteu', baik:'Sae', saya:'Abdi',
+    terimakasih:'Hatur nuhun', maaf:'Hampura', tolong:'Tulung', 'sama-sama':'Sami-sami', bagus:'Sae', sayang:'Nyaah', 'selamat-pagi':'Wilujeng enjing', 'selamat-sore':'Wilujeng sonten', 'selamat-malam':'Wilujeng wengi', hebat:'Hebat'
+  },
+  batak: {
+    mata:'Mata', hidung:'Igung', telinga:'Pinggol', tangan:'Tangan', kaki:'Pat', mulut:'Nganga',
+    rumah:'Bagas', air:'Aek', matahari:'Mataniari', bulan:'Bulan',
+    ayah:'Amang', ibu:'Inang', adik:'Anggi', kakak:'Abang', makan:'Mangan', minum:'Minum', tidur:'Modom', lari:'Laho', belajar:'Manjaha', senang:'Mora',
+    sapi:'Horbo', ayam:'Manuk', ikan:'Dengke', gajah:'Gajah', pohon:'Hau', bunga:'Bunga', laut:'Tao', gunung:'Dolok', hujan:'Udan', desa:'Huta',
+    apa:'Aha', siapa:'Ise', dimana:'Di dia', kapan:'Andigan', kenapa:'Naha', halo:'Horas', ya:'Olo', tidak:'Ndang', baik:'Denggan', saya:'Ahu',
+    terimakasih:'Mauliate', maaf:'Maaf', tolong:'Tolong', 'sama-sama':'Sama-sama', bagus:'Denggan', sayang:'Holong', 'selamat-pagi':'Selamat pagi', 'selamat-sore':'Selamat sore', 'selamat-malam':'Selamat bodari', hebat:'Hebat'
+  },
+  minang: {
+    mata:'Mato', hidung:'Iduang', telinga:'Talingo', tangan:'Tangan', kaki:'Kaki', mulut:'Muluik',
+    rumah:'Rumah', air:'Aia', matahari:'Matoari', bulan:'Bulan',
+    ayah:'Apak', ibu:'Amak', adik:'Adik', kakak:'Uni/Uda', makan:'Makan', minum:'Minum', tidur:'Lalok', lari:'Balari', belajar:'Baraja', senang:'Sanang',
+    sapi:'Lembu', ayam:'Ayam', ikan:'Ikan', gajah:'Gajah', pohon:'Pohon', bunga:'Bungo', laut:'Lauik', gunung:'Gunuang', hujan:'Hujan', desa:'Kampuang',
+    apa:'Apo', siapa:'Sia', dimana:'Di mano', kapan:'Bilo', kenapa:'Manga', halo:'Halo', ya:'Iyo', tidak:'Indak', baik:'Elok', saya:'Ambo',
+    terimakasih:'Tarimo kasih', maaf:'Maaf', tolong:'Tulong', 'sama-sama':'Samo-samo', bagus:'Elok', sayang:'Sayang', 'selamat-pagi':'Salamaik pagi', 'selamat-sore':'Salamaik sore', 'selamat-malam':'Salamaik malam', hebat:'Hebat'
+  },
+  bugis: {
+    mata:'Mata', hidung:'Inge\'', telinga:'Tangnga', tangan:'Lima', kaki:'Witi\'', mulut:'Baba',
+    rumah:'Bola', air:'Uale', matahari:'Esso', bulan:'Uleng',
+    ayah:'Ambo', ibu:'Indo', adik:'Anri', kakak:'Kaka', makan:'Maccae', minum:'Dolo', tidur:'Mettau', lari:'Melo', belajar:'Massikola', senang:'Masenang',
+    sapi:'Tedong', ayam:'Manu\'', ikan:'Bale', gajah:'Gaja\'', pohon:'Ayu', bunga:'Bunga', laut:'Tasi\'', gunung:'Bulu\'', hujan:'Urang', desa:'Wanua',
+    apa:'Aga', siapa:'Iga', dimana:'Rikkeng', kapan:'Piga-piga', kenapa:'Mengapa', halo:'Halo', ya:'Io\'', tidak:'De\'', baik:'Madeceng', saya:'Ia',
+    terimakasih:'Mauleng', maaf:'Maaf', tolong:'Tolong', 'sama-sama':'Sama-sama', bagus:'Madeceng', sayang:'Sayang', 'selamat-pagi':'Selamat pagi', 'selamat-sore':'Selamat sore', 'selamat-malam':'Selamat malam', hebat:'Makessing'
+  },
+  bali: {
+    mata:'Mata', hidung:'Cunguh', telinga:'Kuping', tangan:'Lima', kaki:'Batis', mulut:'Bungut',
+    rumah:'Umah', air:'Yeh', matahari:'Surya', bulan:'Bulan',
+    ayah:'Bapa', ibu:'Meme', adik:'Adi', kakak:'Bli/Mbok', makan:'Naar', minum:'Nginem', tidur:'Sirep', lari:'Malaib', belajar:'Melajah', senang:'Suka',
+    sapi:'Sampi', ayam:'Siap', ikan:'Bé', gajah:'Gajah', pohon:'Punyan', bunga:'Kembang', laut:'Segara', gunung:'Gunung', hujan:'Ujan', desa:'Desa',
+    apa:'Apa', siapa:'Nyen', dimana:'Di dija', kapan:'Pidan', kenapa:'Kenken', halo:'Halo', ya:'Patut', tidak:'Sing', baik:'Becik', saya:'Tiang',
+    terimakasih:'Suksma', maaf:'Ampura', tolong:'Tulung', 'sama-sama':'Sami-sami', bagus:'Becik', sayang:'Sih', 'selamat-pagi':'Rahajeng semeng', 'selamat-sore':'Rahajeng sore', 'selamat-malam':'Rahajeng wengi', hebat:'Apik'
+  },
+  madura: {
+    mata:'Mata', hidung:'Irong', telinga:'Tèlènga', tangan:'Tangan', kaki:'Kakè\'', mulut:'Cangkem',
+    rumah:'Roma', air:'Aèng', matahari:'Mata are', bulan:'Bulan',
+    ayah:'Bapak', ibu:'Embu\'', adik:'Adhi', kakak:'Kakak', makan:'Adha\'', minum:'Ngombe', tidur:'Tello\'', lari:'Parlo', belajar:'Ajar', senang:'Bagus ate',
+    sapi:'Sapi', ayam:'Mano\'', ikan:'Jhuko\'', gajah:'Gajah', pohon:'Kayu', bunga:'Kembhang', laut:'Laladan', gunung:'Dhu-padhu', hujan:'Osen', desa:'Dhisa',
+    apa:'Apah', siapa:'Sèyapa', dimana:'Dhi ma\'', kapan:'Kapèran', kenapa:'Kènèngapa', halo:'Halo', ya:'Èya', tidak:'Tak', baik:'Bhagus', saya:'Sèngko\'',
+    terimakasih:'Sèttong dheri', maaf:'Maap', tolong:'Tullung', 'sama-sama':'Sama-sama', bagus:'Bhagus', sayang:'Sayang', 'selamat-pagi':'Salamat paghi', 'selamat-sore':'Salamat sore', 'selamat-malam':'Salamat malèm', hebat:'Hebat'
+  },
+  aceh: {
+    mata:'Mata', hidung:'Uroeng', telinga:'Krueng', tangan:'Jaroe', kaki:'Gaki', mulut:'Babah',
+    rumah:'Rumoh', air:'Ie', matahari:'Mata uroe', bulan:'Buleuen',
+    ayah:'Ayah', ibu:'Mak', adik:'Aduen', kakak:'Geutanyoe', makan:'Pajoh', minum:'Meunueng', tidur:'Tanoh', lari:'Jalan', belajar:'Belajar', senang:'Senang',
+    sapi:'Lembu', ayam:'Manok', ikan:'Eungkot', gajah:'Gajah', pohon:'Kayee', bunga:'Bungong', laut:'Laôt', gunung:'Gunong', hujan:'Ujeuen', desa:'Gampong',
+    apa:'Peuna', siapa:'Soek', dimana:'Di droe', kapan:'Kapeunawa', kenapa:'Peunahoe', halo:'Halo', ya:'Jih', tidak:'Hana', baik:'Meugah', saya:'Lôn',
+    terimakasih:'Tarimong geunaseeh', maaf:'Meuah', tolong:'Tulong', 'sama-sama':'Sama-sama', bagus:'Meugah', sayang:'Sayang', 'selamat-pagi':'Saleuem pagi', 'selamat-sore':'Saleuem sore', 'selamat-malam':'Saleuem malam', hebat:'Hebat'
+  },
+  banjar: {
+    mata:'Mata', hidung:'Hidung', telinga:'Talinga', tangan:'Tangan', kaki:'Kaki', mulut:'Bibir',
+    rumah:'Rumah', air:'Banyu', matahari:'Hari', bulan:'Bulan',
+    ayah:'Abah', ibu:'Uma', adik:'Ading', kakak:'Kakak', makan:'Makan', minum:'Minum', tidur:'Tidur', lari:'Bahari', belajar:'Balajar', senang:'Sanang',
+    sapi:'Sapi', ayam:'Ayam', ikan:'Ikan', gajah:'Gajah', pohon:'Pohon', bunga:'Bunga', laut:'Laut', gunung:'Gunung', hujan:'Hujan', desa:'Kampung',
+    apa:'Apa', siapa:'Siapa', dimana:'Di mana', kapan:'Bila', kenapa:'Kenapa', halo:'Halo', ya:'Iih', tidak:'Kada', baik:'Bagus', saya:'Aku',
+    terimakasih:'Tarima kasih', maaf:'Maaf', tolong:'Tulung', 'sama-sama':'Sama-sama', bagus:'Bagus', sayang:'Sayang', 'selamat-pagi':'Salamat pagi', 'selamat-sore':'Salamat sore', 'selamat-malam':'Salamat malam', hebat:'Hebat'
+  },
+  ambon: {
+    mata:'Mata', hidung:'Idong', telinga:'Talinga', tangan:'Tangan', kaki:'Kaki', mulut:'Mulut',
+    rumah:'Rumah', air:'Aer', matahari:'Matahari', bulan:'Bulan',
+    ayah:'Bapa', ibu:'Mama', adik:'Adik', kakak:'Kaka', makan:'Makan', minum:'Minum', tidur:'Tidor', lari:'Lari', belajar:'Balajar', senang:'Sanang',
+    sapi:'Sapi', ayam:'Ayam', ikan:'Ikan', gajah:'Gajah', pohon:'Pohon', bunga:'Bunga', laut:'Laut', gunung:'Gunung', hujan:'Hujan', desa:'Negeri',
+    apa:'Apa', siapa:'Sapa', dimana:'Di mana', kapan:'Kapan', kenapa:'Kenapa', halo:'Halo', ya:'Iyo', tidak:'Seng', baik:'Baraka', saya:'Beta',
+    terimakasih:'Makasi', maaf:'Maaf', tolong:'Tolong', 'sama-sama':'Sama-sama', bagus:'Baraka', sayang:'Sayang', 'selamat-pagi':'Selamat pagi', 'selamat-sore':'Selamat sore', 'selamat-malam':'Selamat malam', hebat:'Hebat'
+  },
+  dayak: {
+    mata:'Mata', hidung:'Idung', telinga:'Pinga', tangan:'Jari', kaki:'Kede', mulut:'Bungot',
+    rumah:'Umah', air:'Ranu', matahari:'Mata ello', bulan:'Bulan',
+    ayah:'Abah', ibu:'Indu', adik:'Andik', kakak:'Kaka', makan:'Kuman', minum:'Nginum', tidur:'Teduh', lari:'Laju', belajar:'Belajar', senang:'Reang',
+    sapi:'Sapi', ayam:'Manuk', ikan:'Kea', gajah:'Gajah', pohon:'Kayu', bunga:'Bunga', laut:'Danau', gunung:'Gunung', hujan:'Ujan', desa:'Lewu',
+    apa:'Apa', siapa:'Sei', dimana:'Di kea', kapan:'Kapan', kenapa:'Kenapa', halo:'Horas', ya:'Iih', tidak:'Dia', baik:'Bagus', saya:'Aku',
+    terimakasih:'Tarima kasih', maaf:'Maaf', tolong:'Tulung', 'sama-sama':'Sama-sama', bagus:'Bagus', sayang:'Sayang', 'selamat-pagi':'Salamat pagi', 'selamat-sore':'Salamat sore', 'selamat-malam':'Salamat malam', hebat:'Hebat'
+  },
+  papua: {
+    mata:'Mata', hidung:'Puna', telinga:'Bina', tangan:'Ime', kaki:'Eki', mulut:'Mana',
+    rumah:'Honai', air:'Wow', matahari:'We', bulan:'Yawe',
+    ayah:'Wene', ibu:'Maka', adik:'Adik', kakak:'Kakak', makan:'Ate', minum:'Inu', tidur:'Tiwe', lari:'Lari', belajar:'Belajar', senang:'Senang',
+    sapi:'Sapi', ayam:'Ayam', ikan:'Ikan', gajah:'Gajah', pohon:'Kayu', bunga:'Bunga', laut:'Laut', gunung:'Gunung', hujan:'Amo', desa:'Kampung',
+    apa:'Nai', siapa:'Sai', dimana:'Nana', kapan:'Kapan', kenapa:'Nai-nai', halo:'Halo', ya:'Io', tidak:'Kai', baik:'Baik', saya:'Nau',
+    terimakasih:'Terima kasih', maaf:'Maaf', tolong:'Tolong', 'sama-sama':'Sama-sama', bagus:'Baik', sayang:'Sayang', 'selamat-pagi':'Selamat pagi', 'selamat-sore':'Selamat sore', 'selamat-malam':'Selamat malam', hebat:'Hebat'
+  },
+  betawi: {
+    mata:'Mata', hidung:'Idung', telinga:'Kuping', tangan:'Tangan', kaki:'Kaki', mulut:'Mulut',
+    rumah:'Rumah', air:'Aer', matahari:'Mataari', bulan:'Bulan',
+    ayah:'Babe', ibu:'Nyak', adik:'Adek', kakak:'Abang/Mpok', makan:'Makan', minum:'Minum', tidur:'Bobo', lari:'Lari', belajar:'Belajar', senang:'Seneng',
+    sapi:'Sapi', ayam:'Ayam', ikan:'Ikan', gajah:'Gajah', pohon:'Pohon', bunga:'Kembang', laut:'Laut', gunung:'Gunung', hujan:'Ujan', desa:'Kampung',
+    apa:'Apaan', siapa:'Siape', dimana:'Di mane', kapan:'Kapan', kenapa:'Kenape', halo:'Halo', ya:'Iye', tidak:'Kagak', baik:'Oke', saya:'Aye/Gue',
+    terimakasih:'Makasih', maaf:'Maap', tolong:'Tolong', 'sama-sama':'Sama-sama', bagus:'Mantep', sayang:'Sayang', 'selamat-pagi':'Selamat pagi', 'selamat-sore':'Selamat sore', 'selamat-malam':'Selamat malem', hebat:'Mantep'
+  },
+  sasak: {
+    mata:'Mata', hidung:'Ejong', telinga:'Kerupe', tangan:'Lime', kaki:'Bitis', mulut:'Biwih',
+    rumah:'Bale', air:'Aik', matahari:'Lem geri', bulan:'Bulan',
+    ayah:'Amaq', ibu:'Inaq', adik:'Adi\'', kakak:'Kaka\'', makan:'Mangan', minum:'Minom', tidur:'Sirep', lari:'Mesak', belajar:'Belajar', senang:'Girang',
+    sapi:'Sampi', ayam:'Siap', ikan:'Jukut', gajah:'Gajah', pohon:'Kayun', bunga:'Kembang', laut:'Segare', gunung:'Senaru', hujan:'Ujan', desa:'Gubuk',
+    apa:'Ape', siapa:'Side nare', dimana:'Leq mbe', kapan:'Piran', kenapa:'Sake ape', halo:'Halo', ya:'Io\'', tidak:'Ndeq', baik:'Becik', saya:'Tiang',
+    terimakasih:'Matur tampiasih', maaf:'Ampure', tolong:'Tulung', 'sama-sama':'Sama-sama', bagus:'Becik', sayang:'Sayang', 'selamat-pagi':'Selamat pagi', 'selamat-sore':'Selamat sore', 'selamat-malam':'Selamat malam', hebat:'Hebat'
+  },
+  manado: {
+    mata:'Mata', hidung:'Idong', telinga:'Talinga', tangan:'Tangan', kaki:'Kaki', mulut:'Mulut',
+    rumah:'Rumah', air:'Aer', matahari:'Mataari', bulan:'Bulan',
+    ayah:'Bapa', ibu:'Mama', adik:'Adik', kakak:'Kaka', makan:'Makan', minum:'Minum', tidur:'Tidor', lari:'Lari', belajar:'Balajar', senang:'Senang',
+    sapi:'Sapi', ayam:'Ayam', ikan:'Ikan', gajah:'Gajah', pohon:'Pohon', bunga:'Bunga', laut:'Laut', gunung:'Gunung', hujan:'Udan', desa:'Kampung',
+    apa:'Apa', siapa:'Sapa', dimana:'Di mana', kapan:'Kapan', kenapa:'Ngana mo apa', halo:'Halo', ya:'Iya', tidak:'Nda', baik:'Baeng', saya:'Kita',
+    terimakasih:'Makasih', maaf:'Maaf', tolong:'Tolong', 'sama-sama':'Sama-sama', bagus:'Baeng', sayang:'Sayang', 'selamat-pagi':'Selamat pagi', 'selamat-sore':'Selamat sore', 'selamat-malam':'Selamat malam', hebat:'Keren'
+  }
+};
+
+// Pronunciation guide (simple romanization)
+const PRONOUNCE = {
+  jawa: { mata:'mri-pat', hidung:'i-rung', telinga:'ku-ping', tangan:'ta-ngan', kaki:'si-kil', mulut:'tu-tuk', rumah:'o-mah', air:'ba-nyu', matahari:'sre-nge-nge', bulan:'wu-lan', ayah:'ba-pak', ibu:'i-bu', adik:'a-dhi', kakak:'ka-kang', makan:'ma-ngan', minum:'ngo-mbe', tidur:'tu-ru', lari:'mla-yu', belajar:'si-nau', senang:'bu-ngah' },
+  sunda: { mata:'pa-non', hidung:'i-rung', telinga:'ceu-li', tangan:'leun-geun', kaki:'su-ku', mulut:'ba-ham', rumah:'i-mah', air:'cai', matahari:'pa-non-poe', bulan:'bu-lan' },
+};
+
+const LEVEL_TOPICS = ['Kosakata Benda & Anggota Tubuh','Kosakata Keluarga & Kata Kerja','Alam, Hewan & Lingkungan','Kalimat Tanya & Percakapan','Ungkapan Sopan Santun'];
+const LEVEL_KEYS  = ['lv1','lv2','lv3','lv4','lv5'];
+
+const BADGES = [
+  { icon:'🦅', name:'Garuda Muda',     cond: d => (d.xp||0) >= 10 },
+  { icon:'⭐', name:'Bintang Pertama', cond: d => (d.xp||0) >= 50 },
+  { icon:'🔥', name:'Semangat Belajar',cond: d => (d.streak||0) >= 3 },
+  { icon:'🗺️', name:'Penjelajah',      cond: d => Object.keys(d.langProgress||{}).length >= 2 },
+  { icon:'📚', name:'Rajin Belajar',   cond: d => (d.xp||0) >= 200 },
+  { icon:'🏆', name:'Jawara Level 1',  cond: d => (d.clearedLevels||{})[currentLang]?.includes(1) },
+  { icon:'💎', name:'Pendekar Bahasa', cond: d => (d.xp||0) >= 500 },
+  { icon:'🌺', name:'Cinta Budaya',    cond: d => Object.keys(d.langProgress||{}).length >= 5 },
+];
+
+/* ────────────────────────────────────────────
+   GLOBAL STATE
+──────────────────────────────────────────── */
+let currentLang = '';
+let currentLevel = 1;
+let currentScreen = 'scGameSelect';
+let activeGameKey = ''; // 'g1'…'g6'
+let gameState = {};   // per-game working state
+
+/* ────────────────────────────────────────────
+   SCREEN ROUTER
+──────────────────────────────────────────── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  currentScreen = id;
+}
+
+function goHome() { window.location.href = 'pilihbahasa.html'; }
+
+/* ────────────────────────────────────────────
+   INIT
+──────────────────────────────────────────── */
+window.addEventListener('DOMContentLoaded', () => {
+  const d = gd();
+  currentLang = d.currentLang || 'jawa';
+  currentLevel = d.currentLevel || 1;
+  if (!TRANSLATIONS[currentLang]) currentLang = 'jawa';
+  const qLevel = parseInt(getQueryParam('level'), 10);
+  if (qLevel >= 1 && qLevel <= 5) currentLevel = qLevel;
+  initGameSelect();
+  if (getQueryParam('game')) openRequestedGame();
+});
+
+function getLangObj() { return LANGS.find(l => l.id === currentLang) || LANGS[0]; }
+function getQueryParam(name) { return new URLSearchParams(window.location.search).get(name); }
+function openRequestedGame() {
+  const qLevel = parseInt(getQueryParam('level'), 10);
+  if (qLevel >= 1 && qLevel <= 5) currentLevel = qLevel;
+  const qGame = parseInt(getQueryParam('game'), 10);
+  if (!qGame || qGame < 1 || qGame > GAME_META.length) return;
+  const gm = GAME_META[qGame - 1];
+  if (!isGameUnlocked(gm.key)) {
+    toast('🔒 Selesaikan game sebelumnya dulu!');
+    return;
+  }
+  activeGameKey = gm.key;
+  window[gm.init]();
+  showScreen(gm.screen);
+}
+function getVocab(level) {
+  const key = LEVEL_KEYS[level - 1] || 'lv1';
+  return VOCAB_BASE[key].map(v => {
+    const tr = TRANSLATIONS[currentLang];
+    return { ...v, word: tr[v.id] || v.indo, pronounce: (PRONOUNCE[currentLang] && PRONOUNCE[currentLang][v.id]) || v.id };
+  });
+}
+function getRawGameProgress() {
+  const d = gd();
+  return (d.gameProgress && d.gameProgress[currentLang]) || {};
+}
+function getGameProgress() {
+  const raw = getRawGameProgress();
+  const gp = {};
+
+  if (raw[currentLevel] && typeof raw[currentLevel] === 'object') {
+    Object.entries(raw[currentLevel]).forEach(([gk, data]) => {
+      if (data && data.done) gp[gk] = { done: true, stars: data.stars || 0 };
+    });
+  }
+
+  Object.keys(raw).forEach(key => {
+    const match = key.match(new RegExp(`^${currentLevel}-(\\d+)$`));
+    if (!match) return;
+    const idx = match[1];
+    if (raw[key] === 'done') {
+      const gk = `g${idx}`;
+      if (!gp[gk]) gp[gk] = { done: true, stars: raw[`${key}_s`] || 0 };
+    }
+  });
+
+  return gp;
+}
+function saveGameProgress(gk, stars) {
+  const d = gd();
+  if (!d.gameProgress) d.gameProgress = {};
+  if (!d.gameProgress[currentLang]) d.gameProgress[currentLang] = {};
+  if (!d.gameProgress[currentLang][currentLevel]) d.gameProgress[currentLang][currentLevel] = {};
+
+  d.gameProgress[currentLang][currentLevel][gk] = { done: true, stars };
+  const gameIdx = parseInt(gk.slice(1), 10);
+  if (!Number.isNaN(gameIdx)) {
+    d.gameProgress[currentLang][`${currentLevel}-${gameIdx}`] = 'done';
+    d.gameProgress[currentLang][`${currentLevel}-${gameIdx}_s`] = stars;
+  }
+
+  const XP_PER = { g1:10, g2:15, g3:15, g4:20, g5:50, g6:5 };
+  const xpAdd = (XP_PER[gk] || 10) * Math.max(1, stars);
+  d.xp = (d.xp || 0) + xpAdd;
+  if (!d.langProgress) d.langProgress = {};
+  d.langProgress[currentLang] = Math.min(100, (d.langProgress[currentLang] || 0) + 4);
+  sd(d);
+  return xpAdd;
+}
+function isGameDone(gk) { const gp = getGameProgress(); return gp[gk] && gp[gk].done; }
+function isGameUnlocked(gk) {
+  const order = ['g1','g2','g3','g4','g5','g6'];
+  const idx = order.indexOf(gk);
+  if (idx === 0) return true;
+  return isGameDone(order[idx - 1]);
+}
+
+/* ────────────────────────────────────────────
+   GAME SELECT SCREEN
+──────────────────────────────────────────── */
+const GAME_META = [
+  { key:'g1', icon:'📸', name:'Kamera Nusantara', desc:'Scan benda & pelajari namanya!', screen:'scKamera', init:'initGame1' },
+  { key:'g2', icon:'🗣️', name:'Nembang Yuk!',     desc:'Ucapkan kata dengan benar!',    screen:'scSuara',  init:'initGame2' },
+  { key:'g3', icon:'🧱', name:'Tenun Kata',        desc:'Susun huruf jadi kata!',        screen:'scTenun',  init:'initGame3' },
+  { key:'g4', icon:'✍️', name:'Tulis Ukir',        desc:'Isi huruf yang hilang!',        screen:'scTulis',  init:'initGame4' },
+  { key:'g5', icon:'⚡', name:'Cerdas Cermat',     desc:'Ujian 10 soal, 10 detik!',      screen:'scKuis',   init:'initGame5' },
+  { key:'g6', icon:'🏆', name:'Papan Juara',       desc:'Lihat skor & lencanamu!',       screen:'scPapan',  init:'initGame6' },
+];
+
+function initGameSelect() {
+  const d = gd();
+  const lang = getLangObj();
+  document.getElementById('gs-lang-icon').textContent = lang.icon;
+  document.getElementById('gs-lang-name').textContent = lang.name;
+  document.getElementById('gs-lang-label').textContent = 'Bahasa ' + lang.name;
+  document.getElementById('gs-xp').textContent = d.xp || 0;
+  document.getElementById('gs-level').textContent = currentLevel;
+  document.getElementById('gs-level-topic').textContent = LEVEL_TOPICS[currentLevel - 1];
+  const langProg = (d.langProgress && d.langProgress[currentLang]) || 0;
+  document.getElementById('gs-prog').style.width = langProg + '%';
+
+  const list = document.getElementById('gameList');
+  list.innerHTML = '';
+  GAME_META.forEach((g, i) => {
+    const done = isGameDone(g.key);
+    const unlocked = isGameUnlocked(g.key);
+    const gp = getGameProgress();
+    const stars = (gp[g.key] && gp[g.key].stars) || 0;
+    const card = document.createElement('div');
+    card.className = 'game-card' + (done ? ' done' : unlocked ? '' : ' locked');
+    card.innerHTML = `
+      <div class="game-card-accent"></div>
+      <div class="gc-icon">${g.icon}</div>
+      <div class="gc-info">
+        <div class="gc-name">${g.name}</div>
+        <div class="gc-desc">${g.desc}</div>
+        <div class="gc-stars">${done ? '⭐'.repeat(stars) + '☆'.repeat(3-stars) : unlocked ? '☆☆☆ Belum dimainkan' : '🔒 Selesaikan game sebelumnya'}</div>
+      </div>
+      <div class="gc-badge ${done ? 'done-b' : unlocked ? 'next-b' : 'lock-b'}">${done ? '✓' : unlocked ? '▶' : '🔒'}</div>
+    `;
+    if (unlocked) {
+      card.addEventListener('click', () => {
+        activeGameKey = g.key;
+        window[g.init]();
+        showScreen(g.screen);
+        if (navigator.vibrate) navigator.vibrate(20);
+      });
+    } else {
+      card.addEventListener('click', () => toast('🔒 Selesaikan game sebelumnya dulu!'));
+    }
+    list.appendChild(card);
+  });
+}
+
+/* ────────────────────────────────────────────
+   TOAST & CONFETTI
+──────────────────────────────────────────── */
+function toast(msg, dur = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+function spawnConfetti() {
+  const layer = document.getElementById('confLayer');
+  layer.innerHTML = '';
+  const cols = ['#F5C842','#D4A017','#4CAF50','#FF8C00','#E53935','#1565C0','#9C27B0'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'conf';
+    c.style.cssText = `left:${Math.random()*100}vw;top:-20px;width:${8+Math.random()*8}px;height:${8+Math.random()*8}px;background:${cols[i%cols.length]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*1.5}s;border-radius:${Math.random()>0.5?'50%':'3px'}`;
+    layer.appendChild(c);
+  }
+  setTimeout(() => layer.innerHTML = '', 5000);
+}
+
+/* ────────────────────────────────────────────
+   RESULT OVERLAY (shared)
+──────────────────────────────────────────── */
+let _resultCb = null;
+function showResult(icon, title, stars, scoreText, xp, contLabel, cb) {
+  const ov = document.getElementById('resultOverlay');
+  document.getElementById('roIcon').textContent = icon;
+  document.getElementById('roTitle').textContent = title;
+  document.getElementById('roStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('roScore').textContent = scoreText;
+  document.getElementById('roXP').textContent = '+' + xp + ' XP';
+  document.getElementById('roContBtn').textContent = contLabel || 'Lanjut →';
+  _resultCb = cb;
+  document.getElementById('roContBtn').onclick = () => {
+    ov.classList.remove('show');
+    if (_resultCb) _resultCb();
+  };
+  ov.classList.add('show');
+  if (stars >= 2) spawnConfetti();
+}
+function retryGame() {
+  document.getElementById('resultOverlay').classList.remove('show');
+  if (activeGameKey === 'g1') initGame1();
+  else if (activeGameKey === 'g2') initGame2();
+  else if (activeGameKey === 'g3') initGame3();
+  else if (activeGameKey === 'g4') initGame4();
+  else if (activeGameKey === 'g5') initGame5();
+}
+
+/* ════════════════════════════════════════════
+   GAME 1 — KAMERA NUSANTARA
+════════════════════════════════════════════ */
+let camStream = null;
+let camCurrentItem = null;
+let camScanned = new Set();
+let camItems = [];
+
+function initGame1() {
+  const lang = getLangObj();
+  camScanned = new Set();
+  camItems = getVocab(currentLevel).slice(0, 8);
+  camCurrentItem = camItems[0];
+  document.getElementById('cam-prog').style.width = '10%';
+  document.getElementById('camResultPanel').classList.remove('visible');
+  document.getElementById('camScanRow').style.display = 'block';
+  renderCamItems();
+  startCamera();
+}
+
+function startCamera() {
+  const video = document.getElementById('camVideo');
+  const noCam = document.getElementById('camNoCam');
+  const overlay = document.getElementById('camOverlay');
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      .then(stream => {
+        camStream = stream;
+        video.srcObject = stream;
+        noCam.classList.add('hidden');
+        overlay.style.display = 'flex';
+      })
+      .catch(() => {
+        noCam.classList.remove('hidden');
+        overlay.style.display = 'none';
+      });
+  } else {
+    noCam.classList.remove('hidden');
+    overlay.style.display = 'none';
+  }
+}
+
+function stopCamera() {
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+}
+
+function renderCamItems() {
+  const row = document.getElementById('camItemsRow');
+  row.innerHTML = '';
+  camItems.forEach((item, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'cam-item-chip' + (camCurrentItem === item ? ' sel' : '');
+    chip.innerHTML = `<span class="ci-emoji">${item.emoji}</span><span class="ci-label">${item.indo}</span>`;
+    chip.addEventListener('click', () => { camCurrentItem = item; renderCamItems(); });
+    if (camScanned.has(item.id)) chip.style.opacity = '0.5';
+    row.appendChild(chip);
+  });
+}
+
+function doScan() {
+  if (!camCurrentItem) return;
+  if (navigator.vibrate) navigator.vibrate([40, 20, 40]);
+  // Simulate scan with animation
+  const hint = document.getElementById('camHint');
+  hint.textContent = '⏳ Scanning...';
+  setTimeout(() => {
+    hint.textContent = '✅ Benda terdeteksi!';
+    showCamResult(camCurrentItem);
+    camScanned.add(camCurrentItem.id);
+    document.getElementById('camScanRow').style.display = 'none';
+    document.getElementById('cam-prog').style.width = Math.min(100, (camScanned.size / camItems.length) * 100) + '%';
+  }, 1200);
+}
+
+function showCamResult(item) {
+  document.getElementById('camResultAnim').textContent = item.emoji;
+  document.getElementById('camResultWord').textContent = item.word.toUpperCase();
+  document.getElementById('camResultLatin').textContent = 'Dibaca: ' + item.pronounce;
+  document.getElementById('camResultArti').textContent = 'Artinya: ' + item.indo;
+  const panel = document.getElementById('camResultPanel');
+  panel.classList.add('visible');
+  // Force reflow for animation
+  panel.querySelector('.cam-result-anim').style.animation = 'none';
+  requestAnimationFrame(() => {
+    panel.querySelector('.cam-result-anim').style.animation = '';
+  });
+  speakWord(item.word);
+}
+
+function finishGame1() {
+  stopCamera();
+  const xpGain = saveGameProgress('g1', camScanned.size >= 5 ? 3 : camScanned.size >= 3 ? 2 : 1);
+  const stars = camScanned.size >= 6 ? 3 : camScanned.size >= 4 ? 2 : 1;
+  showResult('📸', 'Keren Banget!', stars,
+    `Kamu berhasil scan ${camScanned.size} dari ${camItems.length} benda!`,
+    xpGain, 'Lanjut ke Game 2 🗣️',
+    () => { initGame2(); showScreen('scSuara'); });
+}
+
+/* ════════════════════════════════════════════
+   GAME 2 — NEMBANG YUK
+════════════════════════════════════════════ */
+let suaraWords = [];
+let suaraCurrent = 0;
+let suaraScore = 0;
+let suaraDone = new Set();
+let recognition = null;
+let micListening = false;
+
+function initGame2() {
+  suaraWords = getVocab(currentLevel).slice(0, 8);
+  suaraCurrent = 0;
+  suaraScore = 0;
+  suaraDone = new Set();
+  document.getElementById('suara-xp').textContent = '+0';
+  renderSuaraWordList();
+  loadSuaraWord(0);
+}
+
+function renderSuaraWordList() {
+  const list = document.getElementById('suaraWordList');
+  list.innerHTML = '';
+  suaraWords.forEach((w, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'sw-chip' + (i === suaraCurrent ? ' sel' : '') + (suaraDone.has(i) ? ' done' : '');
+    chip.innerHTML = `<span class="sw-emoji">${w.emoji}</span><span class="sw-word">${w.word}</span><span class="sw-star">${suaraDone.has(i) ? '⭐' : ''}</span>`;
+    chip.addEventListener('click', () => { suaraCurrent = i; renderSuaraWordList(); loadSuaraWord(i); });
+    list.appendChild(chip);
+  });
+}
+
+function loadSuaraWord(i) {
+  const w = suaraWords[i];
+  document.getElementById('suaraEmoji').textContent = w.emoji;
+  document.getElementById('suaraWord').textContent = w.word.toUpperCase();
+  document.getElementById('suaraLatin').textContent = 'Dibaca: ' + w.pronounce;
+  document.getElementById('suaraArti').textContent = 'Artinya: ' + w.indo;
+  document.getElementById('suaraResult').className = 'result-bubble';
+  document.getElementById('micStatus').textContent = 'Tekan mikrofon untuk mulai bicara';
+  document.getElementById('btnMic').className = 'btn-mic';
+  document.getElementById('suara-prog').style.width = (i / suaraWords.length * 100) + '%';
+  stopRecognition();
+}
+
+function playAudio() {
+  const w = suaraWords[suaraCurrent];
+  const wave = document.getElementById('audioWave');
+  wave.classList.remove('paused');
+  speakWord(w.word, () => wave.classList.add('paused'));
+  toast('🔊 Mendengarkan...');
+}
+
+function speakWord(word, cb) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = 'id-ID'; utter.rate = 0.8; utter.pitch = 1.1;
+    if (cb) utter.onend = cb;
+    window.speechSynthesis.speak(utter);
+  } else if (cb) cb();
+}
+
+function toggleMic() {
+  if (micListening) { stopRecognition(); return; }
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    // Simulate for devices without speech recognition
+    simulateMicResult();
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.lang = 'id-ID';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 3;
+  recognition.onstart = () => {
+    micListening = true;
+    document.getElementById('btnMic').className = 'btn-mic listening';
+    document.getElementById('micStatus').textContent = '🔴 Sedang mendengarkan...';
+  };
+  recognition.onresult = (e) => {
+    const results = Array.from(e.results[0]).map(r => r.transcript.toLowerCase().trim());
+    const target = suaraWords[suaraCurrent].word.toLowerCase();
+    const match = results.some(r => r.includes(target) || target.includes(r) || similarity(r, target) > 0.65);
+    handleMicResult(match, results[0]);
+  };
+  recognition.onerror = () => simulateMicResult();
+  recognition.onend = () => { micListening = false; document.getElementById('btnMic').className = 'btn-mic'; };
+  recognition.start();
+}
+
+function stopRecognition() {
+  if (recognition) { try { recognition.stop(); } catch(e){} recognition = null; }
+  micListening = false;
+  document.getElementById('btnMic').className = 'btn-mic';
+}
+
+function simulateMicResult() {
+  document.getElementById('btnMic').className = 'btn-mic listening';
+  document.getElementById('micStatus').textContent = '🔴 Sedang mendengarkan...';
+  setTimeout(() => {
+    // Simulate 70% success rate for fun
+    handleMicResult(Math.random() > 0.3, '...');
+    document.getElementById('btnMic').className = 'btn-mic';
+    micListening = false;
+  }, 2000);
+}
+
+function similarity(a, b) {
+  const longer = a.length > b.length ? a : b;
+  const shorter = a.length > b.length ? b : a;
+  if (!longer.length) return 1.0;
+  const edits = editDistance(longer, shorter);
+  return (longer.length - edits) / longer.length;
+}
+function editDistance(a, b) {
+  const dp = Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);
+  for(let j=0;j<=b.length;j++)dp[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+    dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
+  return dp[a.length][b.length];
+}
+
+function handleMicResult(correct, spoken) {
+  const rb = document.getElementById('suaraResult');
+  if (correct) {
+    suaraScore++;
+    suaraDone.add(suaraCurrent);
+    rb.className = 'result-bubble correct-rb';
+    document.getElementById('rbEmoji').textContent = '⭐';
+    document.getElementById('rbText').className = 'rb-text c';
+    document.getElementById('rbText').textContent = 'Hebat! Pengucapan benar!';
+    document.getElementById('rbSub').textContent = `Kamu mengucapkan: "${spoken}"`;
+    if (navigator.vibrate) navigator.vibrate([30]);
+    document.getElementById('suara-xp').textContent = '+' + (suaraScore * 5);
+  } else {
+    rb.className = 'result-bubble wrong-rb';
+    document.getElementById('rbEmoji').textContent = '😅';
+    document.getElementById('rbText').className = 'rb-text w';
+    document.getElementById('rbText').textContent = 'Hampir! Coba lagi!';
+    document.getElementById('rbSub').textContent = `Tekan 🔊 untuk dengar contoh lagi`;
+    if (navigator.vibrate) navigator.vibrate([60,30,60]);
+  }
+  document.getElementById('micStatus').textContent = correct ? '✅ Benar!' : '❌ Coba lagi ya!';
+  renderSuaraWordList();
+}
+
+function suaraNext() {
+  if (suaraCurrent < suaraWords.length - 1) {
+    suaraCurrent++;
+    renderSuaraWordList();
+    loadSuaraWord(suaraCurrent);
+  } else {
+    // Done
+    const stars = suaraScore >= 7 ? 3 : suaraScore >= 5 ? 2 : 1;
+    const xpGain = saveGameProgress('g2', stars);
+    showResult('🗣️', 'Suaramu Keren!', stars,
+      `Kamu berhasil ucapkan ${suaraScore} dari ${suaraWords.length} kata!`,
+      xpGain, 'Lanjut ke Game 3 🧱',
+      () => { initGame3(); showScreen('scTenun'); });
+  }
+}
+
+/* ════════════════════════════════════════════
+   GAME 3 — TENUN KATA
+════════════════════════════════════════════ */
+let tenunWords = [];
+let tenunIdx = 0;
+let tenunScore = 0;
+let tenunLives = 3;
+let tenunAnswer = [];
+let tenunTilesUsed = [];
+
+function initGame3() {
+  tenunWords = getVocab(currentLevel).slice(0, 8).sort(() => Math.random() - 0.5);
+  tenunIdx = 0; tenunScore = 0; tenunLives = 3;
+  renderTenunChips();
+  loadTenunWord(0);
+}
+
+function renderTenunChips() {
+  const el = document.getElementById('tenunChips');
+  el.innerHTML = '';
+  tenunWords.forEach((w, i) => {
+    const c = document.createElement('div');
+    c.className = 'tp-chip' + (i < tenunIdx ? ' done' : i === tenunIdx ? ' cur' : '');
+    c.textContent = i < tenunIdx ? '✓' : i + 1;
+    el.appendChild(c);
+  });
+}
+
+function loadTenunWord(i) {
+  tenunAnswer = []; tenunTilesUsed = [];
+  const w = tenunWords[i];
+  document.getElementById('tenun-prog').style.width = ((i + 1) / tenunWords.length * 100) + '%';
+  document.getElementById('tenunEmoji').textContent = w.emoji;
+  document.getElementById('tenunClue').textContent = `Susun huruf ini dalam Bahasa ${getLangObj().name}:`;
+  document.getElementById('tenunArti').textContent = 'Artinya: ' + w.indo;
+  document.getElementById('tenunFeedback').textContent = '';
+  document.getElementById('tenunFeedback').className = 'tenun-feedback';
+  document.getElementById('tenun-lives').textContent = '❤️'.repeat(tenunLives) + '🖤'.repeat(3 - tenunLives);
+  renderTenunSlots(w.word);
+  renderTenunTiles(w.word);
+}
+
+function renderTenunSlots(word) {
+  const el = document.getElementById('tenunSlots');
+  el.innerHTML = '';
+  for (let i = 0; i < word.length; i++) {
+    const s = document.createElement('div');
+    s.className = 'a-slot'; s.id = 'ts-' + i;
+    s.addEventListener('click', () => removeTenunSlot(i));
+    el.appendChild(s);
+  }
+}
+
+function renderTenunTiles(word) {
+  const letters = word.toUpperCase().split('').map((l, i) => ({ l, i })).sort(() => Math.random() - 0.5);
+  const el = document.getElementById('tenunTiles');
+  el.innerHTML = '';
+  letters.forEach((obj, ti) => {
+    const t = document.createElement('div');
+    t.className = 't-tile'; t.id = 'tt-' + ti;
+    t.textContent = obj.l;
+    t.dataset.letter = obj.l; t.dataset.orig = obj.i;
+    t.addEventListener('click', () => tapTenunTile(ti, obj.l, obj.i));
+    el.appendChild(t);
+  });
+}
+
+function tapTenunTile(ti, letter, orig) {
+  if (tenunTilesUsed[ti]) return;
+  const slot = tenunAnswer.length;
+  if (slot >= tenunWords[tenunIdx].word.length) return;
+  tenunTilesUsed[ti] = true;
+  document.getElementById('tt-' + ti).classList.add('used');
+  tenunAnswer.push({ letter, ti, orig });
+  const s = document.getElementById('ts-' + slot);
+  s.textContent = letter; s.classList.add('filled');
+  if (tenunAnswer.length === tenunWords[tenunIdx].word.length) setTimeout(checkTenun, 300);
+  if (navigator.vibrate) navigator.vibrate(12);
+}
+
+function resetTenunWord() {
+  loadTenunWord(tenunIdx);
+  if (navigator.vibrate) navigator.vibrate(20);
+}
+
+function removeTenunSlot(si) {
+  if (si >= tenunAnswer.length) return;
+  const removed = tenunAnswer.splice(si, 1)[0];
+  tenunTilesUsed[removed.ti] = false;
+  document.getElementById('tt-' + removed.ti).classList.remove('used');
+  const word = tenunWords[tenunIdx].word;
+  for (let i = 0; i < word.length; i++) {
+    const s = document.getElementById('ts-' + i);
+    if (i < tenunAnswer.length) { s.textContent = tenunAnswer[i].letter; s.classList.add('filled'); }
+    else { s.textContent = ''; s.classList.remove('filled'); }
+  }
+}
+
+function checkTenun() {
+  const w = tenunWords[tenunIdx].word.toUpperCase();
+  const user = tenunAnswer.map(a => a.letter).join('');
+  const ok = user === w;
+  const fb = document.getElementById('tenunFeedback');
+  for (let i = 0; i < w.length; i++) {
+    const s = document.getElementById('ts-' + i);
+    s.classList.remove('filled');
+    s.classList.add(ok ? 'correct' : 'wrong');
+  }
+  if (ok) {
+    tenunScore++;
+    fb.className = 'tenun-feedback cf';
+    fb.textContent = `✅ Benar! "${w}" = ${tenunWords[tenunIdx].indo}`;
+    if (navigator.vibrate) navigator.vibrate([30]);
+    renderTenunChips();
+    setTimeout(() => {
+      tenunIdx++;
+      if (tenunIdx >= tenunWords.length) finishGame3();
+      else { renderTenunChips(); loadTenunWord(tenunIdx); }
+    }, 1200);
+  } else {
+    tenunLives--;
+    fb.className = 'tenun-feedback wf';
+    fb.textContent = `❌ Kurang tepat! Jawabannya: ${w}`;
+    if (navigator.vibrate) navigator.vibrate([60,30,60]);
+    document.getElementById('tenun-lives').textContent = '❤️'.repeat(tenunLives) + '🖤'.repeat(3 - tenunLives);
+    if (tenunLives <= 0) { setTimeout(finishGame3, 1200); return; }
+    setTimeout(() => loadTenunWord(tenunIdx), 1500);
+  }
+}
+
+function finishGame3() {
+  const stars = tenunScore >= 7 ? 3 : tenunScore >= 5 ? 2 : 1;
+  const xpGain = saveGameProgress('g3', stars);
+  showResult('🧱', 'Kata Tersusun!', stars,
+    `${tenunScore} dari ${tenunWords.length} kata berhasil disusun!`,
+    xpGain, 'Lanjut ke Game 4 ✍️',
+    () => { initGame4(); showScreen('scTulis'); });
+}
+
+/* ════════════════════════════════════════════
+   GAME 4 — TULIS UKIR
+════════════════════════════════════════════ */
+let tulisWords = [];
+let tulisIdx = 0;
+let tulisScore = 0;
+let tulisTotal = 0;
+let tulisStreak = 0;
+let tulisCurrent = null;
+let tulisBlankIdx = [];
+
+function initGame4() {
+  tulisWords = getVocab(currentLevel).sort(() => Math.random() - 0.5).slice(0, 10);
+  tulisIdx = 0; tulisScore = 0; tulisTotal = 0; tulisStreak = 0;
+  updateTulisStats();
+  buildKeyboard();
+  loadTulisWord(0);
+}
+
+function buildKeyboard() {
+  const rows = [
+    ['Q','W','E','R','T','Y','U','I','O','P'],
+    ['A','S','D','F','G','H','J','K','L'],
+    ['Z','X','C','V','B','N','M','⌫','✓']
+  ];
+  rows.forEach((row, ri) => {
+    const el = document.getElementById('kb-r' + (ri + 1));
+    el.innerHTML = '';
+    row.forEach(k => {
+      const btn = document.createElement('button');
+      btn.className = 'kb-key' + (k === '⌫' ? ' del' : k === '✓' ? ' enter' : '');
+      btn.textContent = k;
+      btn.addEventListener('click', () => {
+        if (k === '⌫') {
+          const inp = document.getElementById('tulisInput');
+          inp.value = inp.value.slice(0, -1);
+        } else if (k === '✓') {
+          cekTulis();
+        } else {
+          const inp = document.getElementById('tulisInput');
+          if (inp.value.length < (tulisBlankIdx.length || 1)) inp.value += k;
+        }
+      });
+      el.appendChild(btn);
+    });
+  });
+}
+
+function loadTulisWord(i) {
+  const w = tulisWords[i];
+  tulisCurrent = w;
+  const word = w.word.toUpperCase();
+  // Randomly remove 1 letter (for short words) or 2 (for longer)
+  const numBlanks = word.length <= 4 ? 1 : Math.min(2, Math.floor(word.length / 3));
+  tulisBlankIdx = [];
+  while (tulisBlankIdx.length < numBlanks) {
+    const ri = Math.floor(Math.random() * word.length);
+    if (!tulisBlankIdx.includes(ri)) tulisBlankIdx.push(ri);
+  }
+  document.getElementById('tulis-prog').style.width = ((i + 1) / tulisWords.length * 100) + '%';
+  document.getElementById('tulisEmoji').textContent = w.emoji;
+  document.getElementById('tulisLabel').textContent = `Lengkapi kata ini dalam Bahasa ${getLangObj().name}:`;
+  document.getElementById('tulisPrompt').textContent = `Ketik ${numBlanks} huruf yang hilang:`;
+  renderTulisDisplay(word, tulisBlankIdx, 'neutral');
+  const inp = document.getElementById('tulisInput');
+  inp.value = ''; inp.className = 'tulis-input';
+  inp.focus();
+}
+
+function renderTulisDisplay(word, blanks, state) {
+  const el = document.getElementById('tulisDisplay');
+  el.innerHTML = '';
+  word.split('').forEach((l, i) => {
+    const d = document.createElement('div');
+    d.className = 'kd-letter' + (blanks.includes(i) ? ' blank' : '');
+    if (blanks.includes(i)) {
+      if (state === 'ok') { d.className = 'kd-letter filled-ok'; d.textContent = l; }
+      else if (state === 'err') { d.className = 'kd-letter filled-err'; d.textContent = '✕'; }
+      else d.textContent = '_';
+    } else d.textContent = l;
+    el.appendChild(d);
+  });
+}
+
+function cekTulis() {
+  const inp = document.getElementById('tulisInput');
+  const answer = inp.value.trim().toUpperCase();
+  if (!answer) { toast('Ketik jawaban dulu!'); return; }
+  const word = tulisCurrent.word.toUpperCase();
+  const correct = tulisBlankIdx.map(i => word[i]).join('');
+  tulisTotal++;
+  const ok = answer === correct;
+  inp.className = 'tulis-input ' + (ok ? 'ok' : 'err');
+  renderTulisDisplay(word, tulisBlankIdx, ok ? 'ok' : 'err');
+  if (ok) {
+    tulisScore++; tulisStreak++;
+    if (navigator.vibrate) navigator.vibrate([30]);
+    toast(tulisStreak >= 3 ? `🔥 Streak ${tulisStreak}! +bonus XP!` : '✅ Benar!');
+  } else {
+    tulisStreak = 0;
+    if (navigator.vibrate) navigator.vibrate([60,30,60]);
+    toast(`❌ Salah! Jawabannya: ${correct}`);
+  }
+  updateTulisStats();
+  setTimeout(() => {
+    tulisIdx++;
+    if (tulisIdx >= tulisWords.length) finishGame4();
+    else loadTulisWord(tulisIdx);
+  }, 1200);
+}
+
+function updateTulisStats() {
+  document.getElementById('tulis-score').textContent = tulisScore;
+  document.getElementById('tulis-total').textContent = tulisTotal;
+  document.getElementById('tulis-streak').textContent = '🔥' + tulisStreak;
+  document.getElementById('tulis-xp').textContent = '+' + (tulisScore * 3);
+}
+
+function finishGame4() {
+  const pct = tulisScore / tulisWords.length;
+  const stars = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : 1;
+  const xpGain = saveGameProgress('g4', stars);
+  showResult('✍️', 'Tulisanmu Bagus!', stars,
+    `${tulisScore} dari ${tulisWords.length} kata berhasil dilengkapi!`,
+    xpGain, 'Lanjut ke Game 5 ⚡',
+    () => { initGame5(); showScreen('scKuis'); });
+}
+
+/* ════════════════════════════════════════════
+   GAME 5 — CERDAS CERMAT
+════════════════════════════════════════════ */
+let kuisQ = [];
+let kuisIdx = 0;
+let kuisScore = 0;
+let kuisTimer = null;
+let kuisAnswered = false;
+const LETTERS = ['A','B','C','D'];
+
+function initGame5() {
+  // Build 10 questions mixing all vocab
+  const vocab = getVocab(currentLevel);
+  kuisQ = buildKuisQuestions(vocab, 10).sort(() => Math.random() - 0.5);
+  kuisIdx = 0; kuisScore = 0;
+  document.getElementById('kuis-score').textContent = '0';
+  loadKuisQ(0);
+}
+
+function buildKuisQuestions(vocab, n) {
+  const qs = [];
+  const shuffled = [...vocab].sort(() => Math.random() - 0.5);
+  shuffled.slice(0, Math.min(n, shuffled.length)).forEach((v, i) => {
+    // Alternate question types
+    const type = i % 3;
+    const others = vocab.filter(x => x.id !== v.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    if (type === 0) {
+      // Image → word in daerah
+      qs.push({
+        img: v.emoji, text: `Apa kata "${v.indo}" dalam Bahasa ${getLangObj().name}?`,
+        opts: shuffle([v.word, ...others.map(o => o.word)]),
+        ans: v.word
+      });
+    } else if (type === 1) {
+      // Word in daerah → Indonesian
+      qs.push({
+        img: v.emoji, text: `"${v.word.toUpperCase()}" artinya apa?`,
+        opts: shuffle([v.indo, ...others.map(o => o.indo)]),
+        ans: v.indo
+      });
+    } else {
+      // Image → Indonesian (easier, warmup)
+      qs.push({
+        img: v.emoji, text: `Apa nama benda/kata ini?`,
+        opts: shuffle([v.indo, ...others.map(o => o.indo)]),
+        ans: v.indo
+      });
+    }
+  });
+  return qs;
+}
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function loadKuisQ(i) {
+  if (i >= kuisQ.length) { finishGame5(); return; }
+  kuisAnswered = false;
+  const q = kuisQ[i];
+  document.getElementById('kuis-num').textContent = i + 1;
+  document.getElementById('kuis-prog').style.width = ((i + 1) / kuisQ.length * 100) + '%';
+  document.getElementById('kuis-img').textContent = q.img;
+  document.getElementById('kuis-text').textContent = q.text;
+  document.getElementById('kuisFeedback').textContent = '';
+  document.getElementById('kuisFeedback').className = 'kuis-feedback';
+  const opts = document.getElementById('kuisOpts');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, oi) => {
+    const btn = document.createElement('button');
+    btn.className = 'kuis-opt';
+    btn.innerHTML = `<div class="opt-ltr">${LETTERS[oi]}</div>${opt}`;
+    btn.addEventListener('click', () => {
+      if (kuisAnswered) return;
+      kuisAnswered = true;
+      clearInterval(kuisTimer);
+      const ok = opt === q.ans;
+      btn.classList.add(ok ? 'correct' : 'wrong');
+      opts.querySelectorAll('.kuis-opt').forEach((b, bi) => {
+        if (q.opts[bi] === q.ans) b.classList.add('correct');
+        b.classList.add('disabled');
+      });
+      const fb = document.getElementById('kuisFeedback');
+      if (ok) {
+        kuisScore++;
+        document.getElementById('kuis-score').textContent = kuisScore;
+        fb.className = 'kuis-feedback cf';
+        fb.textContent = '✅ Benar! +1 poin';
+        if (navigator.vibrate) navigator.vibrate([25]);
+      } else {
+        fb.className = 'kuis-feedback wf';
+        fb.textContent = `❌ Jawaban: ${q.ans}`;
+        if (navigator.vibrate) navigator.vibrate([60,30,60]);
+      }
+      setTimeout(() => loadKuisQ(i + 1), 1300);
+    });
+    opts.appendChild(btn);
+  });
+  startKuisTimer();
+}
+
+function startKuisTimer() {
+  let t = 10;
+  const ring = document.getElementById('kuis-timer');
+  ring.textContent = t; ring.className = 'timer-ring';
+  clearInterval(kuisTimer);
+  kuisTimer = setInterval(() => {
+    t--;
+    ring.textContent = t;
+    if (t <= 3) ring.className = 'timer-ring urgent';
+    if (t <= 0) {
+      clearInterval(kuisTimer);
+      if (!kuisAnswered) {
+        kuisAnswered = true;
+        document.querySelectorAll('.kuis-opt').forEach(b => b.classList.add('disabled'));
+        const fb = document.getElementById('kuisFeedback');
+        fb.className = 'kuis-feedback wf';
+        fb.textContent = '⏰ Waktu habis!';
+        if (navigator.vibrate) navigator.vibrate([80,40,80]);
+        setTimeout(() => loadKuisQ(kuisIdx + 1), 1100);
+        kuisIdx++;
+      }
+    }
+  }, 1000);
+  // Track idx properly
+  document.getElementById('kuis-timer').dataset.idx = kuisIdx;
+  kuisIdx = kuisQ.indexOf(kuisQ[kuisIdx]) >= 0 ? kuisIdx : kuisIdx;
+}
+
+// Fix timer idx tracking
+let _kuisIdxTrack = 0;
+const _origLoadKuis = loadKuisQ;
+// Wrap to track idx
+(function() {
+  let idx = 0;
+  window.loadKuisQ = function(i) {
+    idx = i; _origLoadKuis(i);
+  };
+})();
+
+function confirmLeaveKuis() {
+  if (confirm('Keluar dari Cerdas Cermat? Kemajuan tidak tersimpan.')) {
+    clearInterval(kuisTimer);
+    showScreen('scGameSelect');
+  }
+}
+
+function finishGame5() {
+  clearInterval(kuisTimer);
+  const pct = kuisScore / kuisQ.length;
+  const stars = pct >= 0.9 ? 3 : pct >= 0.8 ? 2 : pct >= 0.6 ? 1 : 0;
+  const passed = pct >= 0.8;
+  const xpGain = saveGameProgress('g5', stars);
+  if (passed) {
+    showResult('⚡', 'Lulus Ujian!', stars,
+      `Kamu menjawab ${kuisScore} dari ${kuisQ.length} soal benar (${Math.round(pct*100)}%)`,
+      xpGain, 'Ke Papan Juara 🏆',
+      () => { initGame6(); showScreen('scPapan'); });
+  } else {
+    showResult('😅', 'Hampir Lulus!', 1,
+      `${kuisScore}/${kuisQ.length} benar. Butuh 80% untuk lulus. Coba lagi!`,
+      xpGain, 'Coba Lagi',
+      () => { initGame5(); });
+  }
+}
+
+/* ════════════════════════════════════════════
+   GAME 6 — PAPAN JUARA
+════════════════════════════════════════════ */
+const LEVEL_BADGES = [
+  { icon:'🦅', name:'Pendekar Tubuh',   desc:'Kuasai Level 1 – Benda & Anggota Tubuh!' },
+  { icon:'👨‍👩‍👧', name:'Penjaga Keluarga', desc:'Kuasai Level 2 – Keluarga & Kata Kerja!' },
+  { icon:'🌿', name:'Petualang Alam',   desc:'Kuasai Level 3 – Alam, Hewan & Lingkungan!' },
+  { icon:'💬', name:'Penanya Ulung',    desc:'Kuasai Level 4 – Kalimat Tanya & Percakapan!' },
+  { icon:'🙏', name:'Duta Budaya',      desc:'Kuasai Level 5 – Sopan Santun & Tata Krama!' },
+];
+
+function initGame6() {
+  const d = gd();
+  const xp = d.xp || 0;
+  const lang = getLangObj();
+  document.getElementById('papan-xp').textContent = xp;
+  const gp = getGameProgress();
+  const kuisStars = (gp.g5 && gp.g5.stars) || 1;
+  const kuisScore2 = Math.round((kuisScore || 7) / 10 * 10);
+
+  document.getElementById('papanTrophy').textContent = kuisStars >= 3 ? '🏆' : kuisStars === 2 ? '🥈' : '🥉';
+  document.getElementById('papanTitle').textContent = kuisStars >= 3 ? 'Luar Biasa! Sempurna!' : kuisStars === 2 ? 'Keren Banget!' : 'Bagus! Terus Semangat!';
+  document.getElementById('papanStars').textContent = '⭐'.repeat(kuisStars) + '☆'.repeat(3 - kuisStars);
+  document.getElementById('ps-xp').textContent = '+' + (kuisStars * 15 + 20);
+  document.getElementById('ps-score').textContent = `${kuisScore || 8}/10`;
+  document.getElementById('ps-total-xp').textContent = xp;
+
+  // New badge for this level
+  const badge = LEVEL_BADGES[currentLevel - 1] || LEVEL_BADGES[0];
+  document.getElementById('nbIcon').textContent = badge.icon;
+  document.getElementById('nbName').textContent = badge.name;
+  document.getElementById('nbDesc').textContent = badge.desc;
+
+  // Mark level cleared
+  if (!d.clearedLevels) d.clearedLevels = {};
+  if (!d.clearedLevels[currentLang]) d.clearedLevels[currentLang] = [];
+  if (!d.clearedLevels[currentLang].includes(currentLevel)) d.clearedLevels[currentLang].push(currentLevel);
+  if (!d.earnedBadges) d.earnedBadges = [];
+  if (!d.earnedBadges.includes(badge.name)) d.earnedBadges.push(badge.name);
+  sd(d);
+
+  // Trophy sparks
+  const sparks = document.getElementById('trophySparks');
+  sparks.innerHTML = '';
+  ['⭐','✨','🌟','💫','🎉','🎊'].forEach((s, i) => {
+    const el = document.createElement('span');
+    el.className = 'spark';
+    const angle = i * 60 * (Math.PI / 180);
+    el.style.setProperty('--tx', Math.cos(angle) * 60 + 'px');
+    el.style.setProperty('--ty', Math.sin(angle) * 60 + 'px');
+    el.textContent = s;
+    sparks.appendChild(el);
+  });
+
+  // All badges
+  renderPapanBadges(d);
+
+  // Leaderboard (localStorage-based top scores)
+  renderLeaderboard(d);
+
+  spawnConfetti();
+}
+
+function renderPapanBadges(d) {
+  const grid = document.getElementById('papanBadges');
+  grid.innerHTML = '';
+  BADGES.forEach(b => {
+    const earned = d.earnedBadges && d.earnedBadges.includes(b.name) || b.cond(d);
+    const el = document.createElement('div');
+    el.className = 'badge-cell' + (earned ? ' earned' : '');
+    el.innerHTML = `${earned ? `<div class="bc-icon">${b.icon}</div>` : `<div class="bc-lock">🔒</div>`}<div class="bc-name">${b.name}</div>`;
+    grid.appendChild(el);
+  });
+}
+
+function renderLeaderboard(d) {
+  const list = document.getElementById('lbList');
+  list.innerHTML = '';
+  // Build leaderboard from localStorage (single player = multiple sessions simulated)
+  const entries = [
+    { name: d.name || 'Kamu', xp: d.xp || 0, me: true },
+    { name: 'Rani',    xp: Math.floor(Math.random() * 200 + 50) },
+    { name: 'Budi',    xp: Math.floor(Math.random() * 180 + 30) },
+    { name: 'Siti',    xp: Math.floor(Math.random() * 250 + 80) },
+    { name: 'Doni',    xp: Math.floor(Math.random() * 150 + 20) },
+  ].sort((a, b) => b.xp - a.xp);
+
+  entries.slice(0, 5).forEach((e, i) => {
+    const el = document.createElement('div');
+    el.className = 'lb-entry' + (e.me ? ' me' : '');
+    const medals = ['🥇','🥈','🥉','4️⃣','5️⃣'];
+    el.innerHTML = `<div class="lb-rank">${medals[i]}</div><div class="lb-name">${e.me ? '⭐ ' + e.name : e.name}</div><div class="lb-xp">${e.xp} XP</div>`;
+    list.appendChild(el);
+  });
+}
+
+function lanjutLevel() {
+  const d = gd();
+  if (currentLevel < 5) {
+    currentLevel++;
+    d.currentLevel = currentLevel;
+    sd(d);
+    showScreen('scGameSelect');
+    initGameSelect();
+    toast('🎉 Level ' + currentLevel + ' terbuka!');
+  } else {
+    toast('🏆 Selamat! Kamu sudah selesaikan semua level!');
+    setTimeout(() => { window.location.href = 'pilihbahasa.html'; }, 2000);
+  }
+}
+
+function shareResult() {
+  const d = gd();
+  const text = `🦅 Aku baru saja menyelesaikan Level ${currentLevel} Bahasa ${getLangObj().name} di Garu Belajar!\n⚡ Total XP: ${d.xp || 0}\n⭐ Yuk belajar bahasa daerah Indonesia juga!`;
+  if (navigator.share) {
+    navigator.share({ title: 'Garu Belajar', text }).catch(() => {});
+  } else {
+    navigator.clipboard && navigator.clipboard.writeText(text).then(() => toast('📋 Disalin ke clipboard!'));
+  }
+}
+
+/* ────────────────────────────────────────────
+   DAILY STREAK CHECK
+──────────────────────────────────────────── */
+(function() {
+  const d = gd();
+  const today = new Date().toDateString();
+  if (d.lastVisit !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    d.streak = d.lastVisit === yesterday ? (d.streak || 0) + 1 : 1;
+    d.lastVisit = today;
+    sd(d);
+  }
+})();
+</script>
+</body>
+</html>

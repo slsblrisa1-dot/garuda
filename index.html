@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Garu Belajar – Petualangan Bahasa Daerah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brown-deep:   #3E1F00;
+    --brown-mid:    #6B3A1F;
+    --brown-warm:   #8B5530;
+    --brown-light:  #C48B5A;
+    --cream:        #FDF6EC;
+    --gold:         #D4A017;
+    --gold-bright:  #F5C842;
+    --gold-pale:    #FFF0B3;
+    --white:        #FFFFFF;
+    --shadow:       rgba(62,31,0,0.25);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--brown-deep);
+    font-family: 'Nunito', sans-serif;
+  }
+
+  /* ── FULL SCREEN CONTAINER ── */
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    background: var(--cream);
+  }
+
+  /* ══════════════════════════════
+     MAP SECTION (top 30vh)
+  ══════════════════════════════ */
+  .map-section {
+    position: relative;
+    width: 100%;
+    height: 30vh;
+    background: linear-gradient(160deg, #1a6b8a 0%, #0d4f6e 40%, #0a3b54 100%);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  /* ocean animated waves */
+  .ocean-overlay {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 60%, rgba(255,255,255,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 30%, rgba(255,255,255,0.04) 0%, transparent 40%);
+  }
+  .wave {
+    position: absolute; bottom: -4px; left: -10%;
+    width: 120%; height: 40px;
+    background: var(--cream);
+    border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+  }
+
+  /* SVG Map of Indonesia */
+  .map-svg-wrap {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px 8px 18px;
+  }
+  .map-svg-wrap svg {
+    width: 100%; height: 100%;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+  }
+
+  /* island shapes */
+  .island { fill: #5C8A3C; stroke: #3d6b26; stroke-width: 0.5; }
+  .island-light { fill: #6CA046; stroke: #3d6b26; stroke-width: 0.4; }
+
+  /* dot cities */
+  .city-dot { fill: var(--gold-bright); stroke: var(--white); stroke-width: 0.8; }
+
+  /* ══════════════════════════════
+     MASCOT + BUBBLE SECTION
+  ══════════════════════════════ */
+  .mascot-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 12px 16px 4px;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  /* Left mascot with bubble */
+  .mascot-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1;
+    gap: 6px;
+  }
+
+  .speech-bubble {
+    background: var(--brown-deep);
+    color: var(--gold-bright);
+    border-radius: 16px 16px 16px 4px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    max-width: 220px;
+    position: relative;
+    box-shadow: 0 3px 10px var(--shadow);
+    border: 2px solid var(--gold);
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -10px; left: 18px;
+    border: 6px solid transparent;
+    border-top-color: var(--brown-deep);
+  }
+
+  .mascot-figure {
+    width: 72px;
+    height: 80px;
+    flex-shrink: 0;
+  }
+
+  /* Right mascot (silent) */
+  .mascot-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .mascot-right .mascot-figure {
+    width: 64px; height: 72px;
+  }
+
+  /* ══════════════════════════════
+     BRAND TITLE
+  ══════════════════════════════ */
+  .brand-title {
+    text-align: center;
+    padding: 4px 16px 8px;
+    flex-shrink: 0;
+  }
+  .brand-title h1 {
+    font-family: 'Fredoka One', sans-serif;
+    font-size: 28px;
+    color: var(--brown-deep);
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .brand-title h1 span { color: var(--gold); }
+  .brand-title p {
+    font-size: 11px;
+    color: var(--brown-warm);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* ══════════════════════════════
+     STATS ROW (if returning user)
+  ══════════════════════════════ */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 16px 8px;
+    flex-shrink: 0;
+  }
+  .stat-pill {
+    background: var(--gold-pale);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 4px 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--brown-deep);
+  }
+  .stat-pill .icon { font-size: 14px; }
+
+  /* ══════════════════════════════
+     START BUTTON
+  ══════════════════════════════ */
+  .btn-wrap {
+    padding: 8px 24px 16px;
+    flex-shrink: 0;
+  }
+  .btn-start {
+    width: 100%;
+    background: var(--white);
+    color: var(--brown-deep);
+    border: 3px solid var(--brown-deep);
+    border-radius: 18px;
+    padding: 16px;
+    font-family: 'Fredoka One', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 6px 0 var(--brown-deep);
+    transition: transform 0.1s, box-shadow 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-start:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--brown-deep);
+  }
+  .btn-start .arrow {
+    font-size: 20px;
+    animation: bounce-x 1.2s ease-in-out infinite;
+  }
+  @keyframes bounce-x {
+    0%,100% { transform: translateX(0); }
+    50% { transform: translateX(6px); }
+  }
+
+  /* ══════════════════════════════
+     FOOTER DECORATION
+  ══════════════════════════════ */
+  .footer-deco {
+    flex: 1;
+    background: linear-gradient(to bottom, var(--cream) 0%, var(--gold-pale) 100%);
+    border-top: 3px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 8px;
+  }
+  .deco-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .deco-badge .deco-icon { font-size: 24px; }
+  .deco-badge span {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--brown-mid);
+    text-align: center;
+  }
+
+  /* ══════════════════════════════
+     ENTRANCE ANIMATION
+  ══════════════════════════════ */
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .mascot-row   { animation: slideUp 0.5s ease 0.1s both; }
+  .brand-title  { animation: slideUp 0.5s ease 0.2s both; }
+  .stats-row    { animation: slideUp 0.5s ease 0.3s both; }
+  .btn-wrap     { animation: slideUp 0.5s ease 0.4s both; }
+  .footer-deco  { animation: slideUp 0.5s ease 0.5s both; }
+
+  /* floating garuda wings pulse */
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-4px) rotate(2deg); }
+  }
+  .mascot-left .mascot-figure { animation: float 3s ease-in-out infinite; }
+
+  /* ══════════════════════════════
+     USERNAME MODAL (first visit)
+  ══════════════════════════════ */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal-box {
+    background: var(--cream);
+    width: 100%; max-width: 480px;
+    border-radius: 24px 24px 0 0;
+    padding: 28px 24px 40px;
+    animation: slideUp 0.4s ease both;
+  }
+  .modal-box h2 {
+    font-family: 'Fredoka One', sans-serif;
+    font-size: 24px;
+    color: var(--brown-deep);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .modal-box p {
+    text-align: center;
+    font-size: 13px;
+    color: var(--brown-warm);
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+  .modal-input {
+    width: 100%;
+    background: var(--white);
+    border: 3px solid var(--brown-light);
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 18px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    color: var(--brown-deep);
+    outline: none;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .modal-input:focus { border-color: var(--gold); }
+  .modal-btn {
+    width: 100%;
+    background: var(--gold);
+    color: var(--brown-deep);
+    border: 3px solid var(--brown-deep);
+    border-radius: 16px;
+    padding: 14px;
+    font-family: 'Fredoka One', sans-serif;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--brown-deep);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .modal-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 var(--brown-deep);
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ USERNAME MODAL ══ -->
+<div class="modal-overlay" id="nameModal">
+  <div class="modal-box">
+    <div style="text-align:center;font-size:48px;margin-bottom:8px;">🦅</div>
+    <h2>Halo, Petualang!</h2>
+    <p>Siapa nama kamu? Garu ingin tahu!</p>
+    <input class="modal-input" id="nameInput" type="text" placeholder="Tulis namamu di sini..." maxlength="20">
+    <button class="modal-btn" id="nameSubmit">Ayo Mulai! 🚀</button>
+  </div>
+</div>
+
+<!-- ══ MAIN SCREEN ══ -->
+<div class="screen">
+
+  <!-- MAP TOP -->
+  <div class="map-section">
+    <div class="ocean-overlay"></div>
+    <div class="map-svg-wrap">
+      <!-- Simplified SVG Map of Indonesia -->
+      <svg viewBox="0 0 420 120" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+        <!-- Sumatra -->
+        <path class="island" d="M18,72 C22,58 30,50 42,44 C55,38 68,36 75,40 C82,44 86,52 84,62 C82,72 76,80 66,84 C54,88 40,86 30,80 Z"/>
+        <path class="island-light" d="M25,68 C28,60 35,54 45,50 C55,46 65,48 70,56 C66,62 58,70 48,74 C38,76 28,74 25,68 Z"/>
+
+        <!-- Java -->
+        <path class="island" d="M88,78 C94,70 108,64 125,62 C142,60 158,62 170,68 C176,72 178,78 174,84 C168,88 155,90 140,89 C122,88 106,86 96,82 Z"/>
+        <path class="island-light" d="M100,76 C108,70 120,66 134,66 C148,66 158,70 162,76 C156,80 144,82 130,82 C114,82 104,80 100,76 Z"/>
+
+        <!-- Kalimantan -->
+        <path class="island" d="M184,32 C196,22 212,18 228,20 C244,22 258,30 264,42 C268,52 264,64 256,72 C246,80 232,84 218,82 C202,80 190,72 184,60 C180,50 180,40 184,32 Z"/>
+        <path class="island-light" d="M194,36 C202,28 214,24 226,26 C240,28 250,36 252,48 C248,56 238,62 224,64 C210,64 200,58 194,48 C190,42 190,38 194,36 Z"/>
+
+        <!-- Sulawesi -->
+        <path class="island" d="M272,30 C278,24 286,22 292,26 C296,30 296,38 290,48 C296,52 304,54 308,60 C310,66 306,72 300,74 C294,74 288,68 286,60 C280,64 274,62 270,56 C266,50 266,40 272,30 Z"/>
+
+        <!-- Bali -->
+        <ellipse class="island" cx="186" cy="88" rx="8" ry="5"/>
+
+        <!-- Lombok/NTB -->
+        <ellipse class="island" cx="200" cy="90" rx="6" ry="4"/>
+
+        <!-- Flores/NTT -->
+        <ellipse class="island" cx="230" cy="92" rx="10" ry="4"/>
+        <ellipse class="island" cx="250" cy="93" rx="6" ry="3.5"/>
+
+        <!-- Maluku -->
+        <ellipse class="island" cx="330" cy="48" rx="5" ry="8"/>
+        <ellipse class="island" cx="342" cy="56" rx="4" ry="7"/>
+        <ellipse class="island" cx="320" cy="62" rx="4" ry="6"/>
+
+        <!-- Papua -->
+        <path class="island" d="M352,38 C360,28 376,22 392,24 C406,26 418,34 418,46 C418,58 408,68 394,74 C380,78 366,74 358,64 C350,56 346,46 352,38 Z"/>
+        <path class="island-light" d="M360,42 C366,34 376,30 388,32 C400,34 408,42 406,52 C400,60 390,64 378,62 C366,58 360,50 360,42 Z"/>
+
+        <!-- Sumbawa -->
+        <ellipse class="island" cx="216" cy="90" rx="7" ry="3.5"/>
+
+        <!-- Timor -->
+        <path class="island" d="M272,94 C278,90 288,88 296,90 C300,94 298,100 290,102 C282,104 274,100 272,94 Z"/>
+
+        <!-- City dots -->
+        <circle class="city-dot" cx="60" cy="66" r="2.5"/> <!-- Medan -->
+        <circle class="city-dot" cx="40" cy="76" r="2"/> <!-- Padang -->
+        <circle class="city-dot" cx="106" cy="76" r="2.5"/> <!-- Jakarta -->
+        <circle class="city-dot" cx="130" cy="74" r="2"/> <!-- Bandung -->
+        <circle class="city-dot" cx="162" cy="72" r="2"/> <!-- Surabaya -->
+        <circle class="city-dot" cx="222" cy="44" r="2.5"/> <!-- Banjarmasin -->
+        <circle class="city-dot" cx="286" cy="38" r="2"/> <!-- Manado -->
+        <circle class="city-dot" cx="384" cy="48" r="2.5"/> <!-- Jayapura -->
+
+        <!-- Labels -->
+        <text x="48" y="60" fill="white" font-size="5" font-family="Nunito" font-weight="bold" text-anchor="middle" opacity="0.9">SUMATRA</text>
+        <text x="135" y="72" fill="white" font-size="5" font-family="Nunito" font-weight="bold" text-anchor="middle" opacity="0.9">JAWA</text>
+        <text x="224" y="52" fill="white" font-size="5" font-family="Nunito" font-weight="bold" text-anchor="middle" opacity="0.9">KALIMANTAN</text>
+        <text x="288" y="50" fill="white" font-size="4" font-family="Nunito" font-weight="bold" text-anchor="middle" opacity="0.9">SULAWESI</text>
+        <text x="388" y="52" fill="white" font-size="5" font-family="Nunito" font-weight="bold" text-anchor="middle" opacity="0.9">PAPUA</text>
+
+        <!-- Title overlay -->
+        <text x="210" y="14" fill="#F5C842" font-size="8" font-family="Fredoka One" text-anchor="middle" opacity="0.95" letter-spacing="1">🇮🇩 INDONESIA</text>
+      </svg>
+    </div>
+    <div class="wave"></div>
+  </div>
+
+  <!-- MASCOT ROW -->
+  <div class="mascot-row">
+    <!-- Left mascot + bubble -->
+    <div class="mascot-left">
+      <div class="speech-bubble" id="bubbleText">
+        Halo teman-teman! Yuk, petualang keliling Indonesia lewat bahasa daerah! 🌏
+      </div>
+      <!-- Garuda SVG Mascot Left -->
+      <svg class="mascot-figure" viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg">
+        <!-- Body -->
+        <ellipse cx="40" cy="58" rx="18" ry="22" fill="#8B6914"/>
+        <!-- Chest -->
+        <ellipse cx="40" cy="60" rx="12" ry="16" fill="#D4A017"/>
+        <!-- Red-white shield on chest -->
+        <rect x="34" y="54" width="12" height="14" rx="2" fill="#CC2929"/>
+        <rect x="34" y="54" width="12" height="7" rx="2" fill="#FFFFFF"/>
+        <!-- Head -->
+        <ellipse cx="40" cy="32" rx="14" ry="13" fill="#8B6914"/>
+        <!-- Beak -->
+        <path d="M34,34 L28,37 L34,40 Z" fill="#F5C842" stroke="#D4A017" stroke-width="0.5"/>
+        <!-- Eyes -->
+        <circle cx="44" cy="28" r="4" fill="white"/>
+        <circle cx="44" cy="28" r="2.5" fill="#1a1a1a"/>
+        <circle cx="45" cy="27" r="0.8" fill="white"/>
+        <circle cx="37" cy="28" r="3.5" fill="white"/>
+        <circle cx="37" cy="28" r="2" fill="#1a1a1a"/>
+        <circle cx="38" cy="27" r="0.6" fill="white"/>
+        <!-- Crown/Crest feathers -->
+        <path d="M38,20 C36,12 32,8 34,6 C36,4 40,10 40,20 Z" fill="#D4A017"/>
+        <path d="M40,18 C40,10 44,6 46,8 C46,12 42,14 40,18 Z" fill="#F5C842"/>
+        <path d="M36,20 C32,12 28,10 30,8 C32,6 36,14 36,20 Z" fill="#C49010"/>
+        <!-- Wings -->
+        <path d="M22,48 C12,38 6,30 10,22 C14,16 22,22 26,34 C28,40 26,46 22,48 Z" fill="#C49010"/>
+        <path d="M22,48 C14,40 10,32 14,26 C16,22 22,28 24,38 C25,42 24,46 22,48 Z" fill="#D4A017"/>
+        <path d="M58,48 C68,38 74,30 70,22 C66,16 58,22 54,34 C52,40 54,46 58,48 Z" fill="#C49010"/>
+        <path d="M58,48 C66,40 70,32 66,26 C64,22 58,28 56,38 C55,42 56,46 58,48 Z" fill="#D4A017"/>
+        <!-- Feet -->
+        <path d="M34,78 L30,86 M34,78 L33,86 M34,78 L37,86" stroke="#F5C842" stroke-width="2" stroke-linecap="round"/>
+        <path d="M46,78 L42,86 M46,78 L46,86 M46,78 L50,86" stroke="#F5C842" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="34" cy="78" rx="4" ry="3" fill="#8B6914"/>
+        <ellipse cx="46" cy="78" rx="4" ry="3" fill="#8B6914"/>
+        <!-- Tail feathers -->
+        <path d="M32,76 C24,82 20,88 22,90 C24,90 30,84 34,78" fill="#C49010"/>
+        <path d="M48,76 C56,82 60,88 58,90 C56,90 50,84 46,78" fill="#C49010"/>
+      </svg>
+    </div>
+
+    <!-- Right mascot (silent) -->
+    <div class="mascot-right">
+      <svg class="mascot-figure" viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg">
+        <!-- Body -->
+        <ellipse cx="40" cy="58" rx="18" ry="22" fill="#8B6914"/>
+        <ellipse cx="40" cy="60" rx="12" ry="16" fill="#D4A017"/>
+        <rect x="34" y="54" width="12" height="14" rx="2" fill="#CC2929"/>
+        <rect x="34" y="54" width="12" height="7" rx="2" fill="#FFFFFF"/>
+        <!-- Head -->
+        <ellipse cx="40" cy="32" rx="14" ry="13" fill="#8B6914"/>
+        <path d="M46,34 L52,37 L46,40 Z" fill="#F5C842" stroke="#D4A017" stroke-width="0.5"/>
+        <!-- Eyes (happy squint) -->
+        <path d="M35,27 Q37,24 39,27" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M42,27 Q44,24 46,27" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- Crest -->
+        <path d="M38,20 C36,12 32,8 34,6 C36,4 40,10 40,20 Z" fill="#D4A017"/>
+        <path d="M40,18 C40,10 44,6 46,8 C46,12 42,14 40,18 Z" fill="#F5C842"/>
+        <!-- Wings (raised, happy) -->
+        <path d="M22,44 C10,32 4,24 8,16 C12,10 20,18 24,30 C26,36 24,42 22,44 Z" fill="#C49010"/>
+        <path d="M22,44 C12,34 8,26 12,20 C14,16 20,24 22,34 C23,38 22,42 22,44 Z" fill="#D4A017"/>
+        <path d="M58,44 C70,32 76,24 72,16 C68,10 60,18 56,30 C54,36 56,42 58,44 Z" fill="#C49010"/>
+        <path d="M58,44 C68,34 72,26 68,20 C66,16 60,24 58,34 C57,38 58,42 58,44 Z" fill="#D4A017"/>
+        <!-- Feet -->
+        <path d="M34,78 L30,86 M34,78 L33,86 M34,78 L37,86" stroke="#F5C842" stroke-width="2" stroke-linecap="round"/>
+        <path d="M46,78 L42,86 M46,78 L46,86 M46,78 L50,86" stroke="#F5C842" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="34" cy="78" rx="4" ry="3" fill="#8B6914"/>
+        <ellipse cx="46" cy="78" rx="4" ry="3" fill="#8B6914"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- BRAND TITLE -->
+  <div class="brand-title">
+    <h1><span>Garu</span> Belajar</h1>
+    <p>Petualangan Bahasa Daerah Indonesia</p>
+  </div>
+
+  <!-- STATS ROW (shows for returning users) -->
+  <div class="stats-row" id="statsRow" style="display:none">
+    <div class="stat-pill"><span class="icon">⚡</span><span id="xpDisplay">0 XP</span></div>
+    <div class="stat-pill"><span class="icon">🔥</span><span id="streakDisplay">0 Hari</span></div>
+    <div class="stat-pill"><span class="icon">🏆</span><span id="levelDisplay">Lv. 1</span></div>
+  </div>
+
+  <!-- START BUTTON -->
+  <div class="btn-wrap">
+    <button class="btn-start" id="startBtn">
+      Mulai Petualangan <span class="arrow">→</span>
+    </button>
+  </div>
+
+  <!-- FOOTER DECO -->
+  <div class="footer-deco">
+    <div class="deco-badge"><span class="deco-icon">🗺️</span><span>Jelajahi<br>Indonesia</span></div>
+    <div class="deco-badge"><span class="deco-icon">🎮</span><span>6 Mini<br>Game</span></div>
+    <div class="deco-badge"><span class="deco-icon">🌟</span><span>15 Bahasa<br>Daerah</span></div>
+    <div class="deco-badge"><span class="deco-icon">🏅</span><span>Kumpul<br>Lencana</span></div>
+  </div>
+</div>
+
+<script>
+const SK = 'garuBelajar_v3';
+const LEGACY_KEYS = ['garuBelajar_v2', 'garuBelajar'];
+
+function getData() {
+  try {
+    const raw = localStorage.getItem(SK);
+    if (raw) return JSON.parse(raw) || {};
+    // try legacy keys and migrate on first hit
+    for (const k of LEGACY_KEYS) {
+      const r = localStorage.getItem(k);
+      if (r) {
+        const parsed = JSON.parse(r) || {};
+        localStorage.setItem(SK, JSON.stringify(parsed));
+        return parsed;
+      }
+    }
+  } catch (e) { /* ignore parse errors */ }
+  return {};
+}
+
+function saveData(d) {
+  try {
+    localStorage.setItem(SK, JSON.stringify(d));
+    // remove legacy keys to keep storage canonical
+    for (const k of LEGACY_KEYS) localStorage.removeItem(k);
+  } catch (e) { /* ignore */ }
+}
+
+const data = getData();
+const modal = document.getElementById('nameModal');
+const nameInput = document.getElementById('nameInput');
+const statsRow = document.getElementById('statsRow');
+
+// If no name stored → show modal
+if (!data.name) {
+  modal.classList.remove('hidden');
+} else {
+  modal.classList.add('hidden');
+  showStats(data);
+}
+
+document.getElementById('nameSubmit').addEventListener('click', () => {
+  const name = nameInput.value.trim();
+  if (!name) { nameInput.focus(); return; }
+  const d = getData();
+  // If this is a different user name, reset progress
+  if (d.name && d.name !== name) {
+    d.xp = 0;
+    d.streak = 0;
+    d.level = 1;
+    d.gameProgress = {};
+    d.langProgress = {};
+    d.clearedLevels = {};
+    d.completedLanguages = [];
+    // Remove any legacy flat progress keys stored at root like "1-1" or "1-1_s"
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (/^\d+-\d+(_s)?$/.test(k)) localStorage.removeItem(k);
+    }
+  }
+  d.name = name;
+  d.lastVisit = new Date().toDateString();
+  // Ensure minimal fields exist
+  d.xp = d.xp || 0;
+  d.streak = d.streak || 0;
+  d.level = d.level || 1;
+  saveData(d);
+  modal.classList.add('hidden');
+  showStats(d);
+  updateBubble(name);
+});
+
+nameInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('nameSubmit').click();
+});
+
+function showStats(d) {
+  if (d.xp > 0 || d.streak > 0) {
+    statsRow.style.display = 'flex';
+    document.getElementById('xpDisplay').textContent = (d.xp || 0) + ' XP';
+    document.getElementById('streakDisplay').textContent = (d.streak || 0) + ' Hari';
+    document.getElementById('levelDisplay').textContent = 'Lv. ' + (d.level || 1);
+  }
+  if (d.name) updateBubble(d.name);
+}
+
+function updateBubble(name) {
+  document.getElementById('bubbleText').textContent =
+    `Halo ${name}! Yuk, petualang keliling Indonesia lewat bahasa daerah! 🌏`;
+}
+
+// Daily streak check
+const d = getData();
+if (d.name) {
+  const today = new Date().toDateString();
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (d.lastVisit !== today) {
+    if (d.lastVisit === yesterday) {
+      d.streak = (d.streak || 0) + 1;
+    } else if (d.lastVisit && d.lastVisit !== today) {
+      d.streak = 1;
+    }
+    d.lastVisit = today;
+    saveData(d);
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  const dd = getData();
+  if (!dd.name) { modal.classList.remove('hidden'); return; }
+  window.location.href = 'pilihbahasa.html';
+});
+</script>
+</body>
+</html>

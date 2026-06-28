@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pilih Bahasa – Garu Belajar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brown-deep:   #3E1F00;
+    --brown-mid:    #6B3A1F;
+    --brown-warm:   #8B5530;
+    --brown-light:  #C48B5A;
+    --cream:        #FDF6EC;
+    --gold:         #D4A017;
+    --gold-bright:  #F5C842;
+    --gold-pale:    #FFF0B3;
+    --white:        #FFFFFF;
+    --shadow:       rgba(62,31,0,0.25);
+    --green-ok:     #4CAF50;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--brown-deep);
+    font-family: 'Nunito', sans-serif;
+  }
+
+  /* ── FULL LAYOUT ── */
+  .page {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    background: var(--cream);
+    overflow: hidden;
+  }
+
+  /* ══════════════════════════════
+     FIXED HEADER
+  ══════════════════════════════ */
+  .top-bar {
+    flex-shrink: 0;
+    background: var(--brown-deep);
+    padding: 12px 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-btn {
+    background: none;
+    border: 2px solid var(--gold);
+    color: var(--gold-bright);
+    border-radius: 10px;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .top-bar-brand {
+    font-family: 'Fredoka One', sans-serif;
+    font-size: 20px;
+    color: var(--gold-bright);
+    letter-spacing: 0.5px;
+  }
+  .top-bar-brand span { color: var(--white); }
+  .top-xp {
+    margin-left: auto;
+    background: var(--gold);
+    color: var(--brown-deep);
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  /* ══════════════════════════════
+     MASCOT + BUBBLE (fixed)
+  ══════════════════════════════ */
+  .mascot-section {
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-start;
+    padding: 14px 16px 10px;
+    gap: 12px;
+    background: var(--cream);
+    border-bottom: 2px solid var(--gold-pale);
+  }
+
+  .mascot-small {
+    width: 64px;
+    height: 72px;
+    flex-shrink: 0;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .bubble-right {
+    background: var(--brown-deep);
+    color: var(--gold-bright);
+    border-radius: 16px 16px 16px 4px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    position: relative;
+    border: 2px solid var(--gold);
+    flex: 1;
+    box-shadow: 0 3px 10px var(--shadow);
+  }
+  .bubble-right::before {
+    content: '';
+    position: absolute;
+    left: -10px; top: 18px;
+    border: 6px solid transparent;
+    border-right-color: var(--gold);
+  }
+  .bubble-right::after {
+    content: '';
+    position: absolute;
+    left: -7px; top: 19px;
+    border: 5px solid transparent;
+    border-right-color: var(--brown-deep);
+  }
+
+  /* progress indicator */
+  .progress-bar-wrap {
+    flex-shrink: 0;
+    padding: 6px 16px 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .progress-label {
+    font-size: 11px; font-weight: 800; color: var(--brown-mid);
+    white-space: nowrap;
+  }
+  .progress-track {
+    flex: 1; height: 8px;
+    background: var(--gold-pale);
+    border-radius: 6px;
+    border: 1.5px solid var(--gold);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    border-radius: 6px;
+    transition: width 0.4s ease;
+  }
+
+  /* ══════════════════════════════
+     SCROLLABLE LANGUAGE GRID
+  ══════════════════════════════ */
+  .lang-scroll-wrap {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 16px 24px;
+  }
+  .lang-scroll-wrap::-webkit-scrollbar { width: 4px; }
+  .lang-scroll-wrap::-webkit-scrollbar-track { background: transparent; }
+  .lang-scroll-wrap::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--brown-mid);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    padding-left: 2px;
+  }
+
+  /* Language cards — duolingo style tall rectangles */
+  .lang-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .lang-card {
+    background: var(--white);
+    border: 3px solid var(--brown-light);
+    border-radius: 18px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 4px 0 var(--brown-light);
+    transition: transform 0.1s, box-shadow 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+  .lang-card:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--brown-light);
+  }
+  .lang-card.completed {
+    border-color: var(--green-ok);
+    box-shadow: 0 4px 0 #3d9140;
+  }
+  .lang-card.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .lang-card.selected {
+    border-color: var(--gold);
+    box-shadow: 0 4px 0 var(--brown-mid);
+    background: var(--gold-pale);
+  }
+
+  /* color accent left strip */
+  .lang-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 6px;
+    border-radius: 14px 0 0 14px;
+    background: var(--gold);
+  }
+  .lang-card.completed::before { background: var(--green-ok); }
+  .lang-card.locked::before { background: #ccc; }
+
+  .lang-flag {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    border: 2px solid rgba(0,0,0,0.08);
+  }
+  .lang-info { flex: 1; }
+  .lang-name {
+    font-family: 'Fredoka One', sans-serif;
+    font-size: 17px;
+    color: var(--brown-deep);
+    line-height: 1.1;
+  }
+  .lang-region {
+    font-size: 11px;
+    color: var(--brown-warm);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .lang-speakers {
+    font-size: 10px;
+    color: var(--brown-light);
+    font-weight: 600;
+  }
+  .lang-badge {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    flex-shrink: 0;
+  }
+  .badge-stars { font-size: 14px; letter-spacing: -1px; }
+  .badge-level {
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--brown-mid);
+    background: var(--gold-pale);
+    padding: 2px 6px;
+    border-radius: 8px;
+  }
+  .badge-check {
+    width: 28px; height: 28px;
+    background: var(--green-ok);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .badge-lock {
+    font-size: 20px;
+    opacity: 0.4;
+  }
+
+  /* ══════════════════════════════
+     CONFIRM BUTTON (fixed bottom)
+  ══════════════════════════════ */
+  .bottom-cta {
+    flex-shrink: 0;
+    padding: 10px 16px 20px;
+    background: var(--cream);
+    border-top: 2px solid var(--gold-pale);
+  }
+  .btn-confirm {
+    width: 100%;
+    background: var(--gold);
+    color: var(--brown-deep);
+    border: 3px solid var(--brown-deep);
+    border-radius: 18px;
+    padding: 16px;
+    font-family: 'Fredoka One', sans-serif;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--brown-deep);
+    transition: transform 0.1s, box-shadow 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-confirm:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--brown-deep);
+  }
+  .btn-confirm:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 0 5px 0 var(--brown-deep);
+  }
+
+  /* ══════════════════════════════
+     LOADING SHIMMER
+  ══════════════════════════════ */
+  @keyframes shimmer {
+    0% { background-position: -300px 0; }
+    100% { background-position: 300px 0; }
+  }
+  .shimmer {
+    background: linear-gradient(90deg, #f0e8d8 25%, #fffaf0 50%, #f0e8d8 75%);
+    background-size: 600px 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 18px;
+    height: 78px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <button class="back-btn" onclick="window.location.href='index.html'">←</button>
+    <span class="top-bar-brand">Garu <span>Belajar</span></span>
+    <div class="top-xp">⚡ <span id="xpTop">0</span> XP</div>
+  </div>
+
+  <!-- MASCOT + BUBBLE -->
+  <div class="mascot-section">
+    <svg class="mascot-small" viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="40" cy="58" rx="18" ry="22" fill="#8B6914"/>
+      <ellipse cx="40" cy="60" rx="12" ry="16" fill="#D4A017"/>
+      <rect x="34" y="54" width="12" height="14" rx="2" fill="#CC2929"/>
+      <rect x="34" y="54" width="12" height="7" rx="2" fill="#FFFFFF"/>
+      <ellipse cx="40" cy="32" rx="14" ry="13" fill="#8B6914"/>
+      <path d="M34,34 L28,37 L34,40 Z" fill="#F5C842" stroke="#D4A017" stroke-width="0.5"/>
+      <circle cx="44" cy="28" r="4" fill="white"/>
+      <circle cx="44" cy="28" r="2.5" fill="#1a1a1a"/>
+      <circle cx="45" cy="27" r="0.8" fill="white"/>
+      <circle cx="37" cy="28" r="3.5" fill="white"/>
+      <circle cx="37" cy="28" r="2" fill="#1a1a1a"/>
+      <circle cx="38" cy="27" r="0.6" fill="white"/>
+      <path d="M38,20 C36,12 32,8 34,6 C36,4 40,10 40,20 Z" fill="#D4A017"/>
+      <path d="M40,18 C40,10 44,6 46,8 C46,12 42,14 40,18 Z" fill="#F5C842"/>
+      <path d="M36,20 C32,12 28,10 30,8 C32,6 36,14 36,20 Z" fill="#C49010"/>
+      <path d="M22,48 C12,38 6,30 10,22 C14,16 22,22 26,34 C28,40 26,46 22,48 Z" fill="#C49010"/>
+      <path d="M22,48 C14,40 10,32 14,26 C16,22 22,28 24,38 C25,42 24,46 22,48 Z" fill="#D4A017"/>
+      <path d="M58,48 C68,38 74,30 70,22 C66,16 58,22 54,34 C52,40 54,46 58,48 Z" fill="#C49010"/>
+      <path d="M58,48 C66,40 70,32 66,26 C64,22 58,28 56,38 C55,42 56,46 58,48 Z" fill="#D4A017"/>
+      <path d="M34,78 L30,86 M34,78 L33,86 M34,78 L37,86" stroke="#F5C842" stroke-width="2" stroke-linecap="round"/>
+      <path d="M46,78 L42,86 M46,78 L46,86 M46,78 L50,86" stroke="#F5C842" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="34" cy="78" rx="4" ry="3" fill="#8B6914"/>
+      <ellipse cx="46" cy="78" rx="4" ry="3" fill="#8B6914"/>
+    </svg>
+    <div class="bubble-right">
+      Mau belajar bahasa daerah apa hari ini? Pilih satu ya, <span id="nameInBubble">teman</span>! 🦅
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar-wrap">
+    <span class="progress-label">Bahasa Dikuasai</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span class="progress-label" id="progressText">0/15</span>
+  </div>
+
+  <!-- SCROLLABLE LANGUAGE LIST -->
+  <div class="lang-scroll-wrap" id="langGrid">
+    <!-- Shimmer loading -->
+    <div class="shimmer" style="margin-bottom:10px"></div>
+    <div class="shimmer" style="margin-bottom:10px"></div>
+    <div class="shimmer" style="margin-bottom:10px"></div>
+    <div class="shimmer" style="margin-bottom:10px"></div>
+    <div class="shimmer"></div>
+  </div>
+
+  <!-- CONFIRM BUTTON -->
+  <div class="bottom-cta">
+    <button class="btn-confirm" id="confirmBtn" disabled>
+      Pilih Bahasa Dulu ✨
+    </button>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'garuBelajar_v3';
+const STORAGE_FALLBACK = 'garuBelajar';
+function getData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_FALLBACK);
+    return JSON.parse(raw) || {};
+  } catch { return {}; }
+}
+function saveData(d) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+  if (localStorage.getItem(STORAGE_FALLBACK)) localStorage.removeItem(STORAGE_FALLBACK);
+}
+
+// If another tab changed the stored user (e.g. new name entered), reload to reflect reset
+window.addEventListener('storage', (ev) => {
+  if (!ev) return;
+  if (ev.key === STORAGE_KEY) {
+    // reload so UI reflects cleared progress / new user
+    location.reload();
+  }
+});
+
+const LANGUAGES = [ 
+  { id: 'jawa',       name: 'Jawa',         region: 'Jawa Tengah & Timur', speakers: '~98 juta penutur',   bg: '#FFF3E0', icon: '🏯', color: '#FF8C00' },
+  { id: 'sunda',      name: 'Sunda',        region: 'Jawa Barat',          speakers: '~42 juta penutur',   bg: '#E8F5E9', icon: '🌿', color: '#388E3C' },
+  { id: 'batak',      name: 'Batak',        region: 'Sumatra Utara',       speakers: '~8 juta penutur',    bg: '#F3E5F5', icon: '⛰️', color: '#7B1FA2' },
+  { id: 'minang',     name: 'Minangkabau',  region: 'Sumatra Barat',       speakers: '~7 juta penutur',    bg: '#E3F2FD', icon: '🏠', color: '#1565C0' },
+  { id: 'bugis',      name: 'Bugis',        region: 'Sulawesi Selatan',    speakers: '~5 juta penutur',    bg: '#FFF8E1', icon: '⛵', color: '#F57F17' },
+  { id: 'bali',       name: 'Bali',         region: 'Bali',                speakers: '~4 juta penutur',    bg: '#FCE4EC', icon: '🌺', color: '#C62828' },
+  { id: 'madura',     name: 'Madura',       region: 'Jawa Timur & Madura', speakers: '~14 juta penutur',   bg: '#E8EAF6', icon: '🐂', color: '#283593' },
+  { id: 'aceh',       name: 'Aceh',         region: 'Aceh',                speakers: '~3 juta penutur',    bg: '#E0F7FA', icon: '🕌', color: '#006064' },
+  { id: 'banjar',     name: 'Banjar',       region: 'Kalimantan Selatan',  speakers: '~4 juta penutur',    bg: '#F9FBE7', icon: '🌴', color: '#558B2F' },
+  { id: 'ambon',      name: 'Ambon',        region: 'Maluku',              speakers: '~300 ribu penutur',  bg: '#E3F2FD', icon: '🐚', color: '#0277BD' },
+  { id: 'dayak',      name: 'Dayak',        region: 'Kalimantan Tengah',   speakers: '~1,2 juta penutur',  bg: '#FBE9E7', icon: '🦅', color: '#BF360C' },
+  { id: 'papua',      name: 'Papua',        region: 'Papua',               speakers: 'Beragam dialek',      bg: '#F1F8E9', icon: '🌏', color: '#33691E' },
+  { id: 'betawi',     name: 'Betawi',       region: 'DKI Jakarta',         speakers: '~5 juta penutur',    bg: '#FFF3E0', icon: '🎭', color: '#E65100' },
+  { id: 'sasak',      name: 'Sasak',        region: 'Lombok / NTB',        speakers: '~2,1 juta penutur',  bg: '#EDE7F6', icon: '🏝️', color: '#4527A0' },
+  { id: 'manado',     name: 'Manado',       region: 'Sulawesi Utara',      speakers: '~1,5 juta penutur',  bg: '#E8F5E9', icon: '🌊', color: '#1B5E20' },
+];
+
+let selectedLang = null;
+
+const d = getData();
+if (d.name) document.getElementById('nameInBubble').textContent = d.name;
+if (d.xp) document.getElementById('xpTop').textContent = d.xp;
+
+// Calculate completed languages
+const completed = d.completedLanguages || [];
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const pct = Math.round((completed.length / 15) * 100);
+progressFill.style.width = pct + '%';
+progressText.textContent = completed.length + '/15';
+
+// If previously selected language, preselect it
+if (d.currentLang) selectedLang = d.currentLang;
+
+// Render language cards
+setTimeout(() => {
+  const grid = document.getElementById('langGrid');
+  grid.innerHTML = '';
+
+  const popularLabel = document.createElement('div');
+  popularLabel.className = 'section-label';
+  popularLabel.textContent = 'Bahasa Daerah Indonesia';
+  grid.appendChild(popularLabel);
+
+  const langList = document.createElement('div');
+  langList.className = 'lang-grid';
+
+  LANGUAGES.forEach((lang, i) => {
+    const isCompleted = completed.includes(lang.id);
+    const isSelected = selectedLang === lang.id;
+
+    const card = document.createElement('div');
+    card.className = 'lang-card' + (isCompleted ? ' completed' : '') + (isSelected ? ' selected' : '');
+    card.dataset.id = lang.id;
+
+    // Stars based on progress
+    const langProgress = (d.langProgress && d.langProgress[lang.id]) || 0;
+    const stars = Math.min(3, Math.floor(langProgress / 33));
+
+    card.innerHTML = `
+      <div class="lang-flag" style="background:${lang.bg}; color:${lang.color}">
+        ${lang.icon}
+      </div>
+      <div class="lang-info">
+        <div class="lang-name">${lang.name}</div>
+        <div class="lang-region">${lang.region}</div>
+        <div class="lang-speakers">${lang.speakers}</div>
+      </div>
+      <div class="lang-badge">
+        ${isCompleted
+          ? `<div class="badge-check">✓</div>`
+          : langProgress > 0
+            ? `<div class="badge-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div><div class="badge-level">${langProgress}%</div>`
+            : `<div class="badge-stars">☆☆☆</div><div class="badge-level">Baru</div>`
+        }
+      </div>
+    `;
+
+    card.addEventListener('click', () => selectLang(lang.id, card));
+    langList.appendChild(card);
+  });
+
+  grid.appendChild(langList);
+
+  // Update confirm btn if preselected
+  if (selectedLang) updateConfirmBtn(selectedLang);
+}, 600);
+
+function selectLang(id, cardEl) {
+  // Deselect all
+  document.querySelectorAll('.lang-card').forEach(c => c.classList.remove('selected'));
+  selectedLang = id;
+  cardEl.classList.add('selected');
+  updateConfirmBtn(id);
+
+  // Haptic feedback
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+function updateConfirmBtn(id) {
+  const lang = LANGUAGES.find(l => l.id === id);
+  const btn = document.getElementById('confirmBtn');
+  btn.disabled = false;
+  btn.textContent = `Belajar Bahasa ${lang.name}! 🚀`;
+}
+
+document.getElementById('confirmBtn').addEventListener('click', () => {
+  if (!selectedLang) return;
+  const dd = getData();
+  dd.currentLang = selectedLang;
+  const lang = LANGUAGES.find(l => l.id === selectedLang);
+  dd.currentLangName = lang.name;
+  saveData(dd);
+  window.location.href = 'peta.html';
+});
+</script>
+</body>
+</html>
